@@ -1,0 +1,43 @@
+name: Deploy site to GitHub Pages
+
+# Runs only on pushes to main and manual runs. There is deliberately NO
+# pull_request trigger: this job runs on a self-hosted runner (a personal
+# machine), and this repo is public, so code from forks must never run on it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, pages-local]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Publish only the site files, not the whole repository.
+      - name: Stage site files
+        run: |
+          rm -rf _site
+          mkdir _site
+          cp index.html equipment.csv _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
