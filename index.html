@@ -42,7 +42,6 @@
   th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.desc { min-width: 320px; }
-  td.id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; word-break: break-all; min-width: 200px; }
   thead th { position: sticky; top: 0; background: var(--head); z-index: 1; padding: 0; white-space: nowrap; }
   thead th button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px;
                     width: 100%; padding: 8px 10px; cursor: pointer; font-weight: 600; }
@@ -94,14 +93,21 @@
 "use strict";
 
 // ---- Column configuration -------------------------------------------------
-// Labels for the columns shown by default. Every other CSV column is still
-// available via "Show all columns" and keeps its raw header as its label.
+// Labels for the columns shown by default, in display order. The remaining
+// (non-hidden) CSV columns are available via "Show all columns" and keep their
+// raw header as their label.
 const DEFAULT_COLS = {
-  name_en: "Name", type: "Type", rarity_id: "Rarity", group_id: "Set",
+  name_en: "Name", description_en: "Description",
+  type: "Type", rarity_id: "Rarity", group_id: "Set",
   max_level: "Max level", growth_rate: "Growth rate",
   modifier_effect: "Effect", modifier_display_value: "Value", is_percentage: "Is %",
-  description_en: "Description",
 };
+// Internal identifiers that aren't useful to readers. They are left out of the
+// table and out of search; equipment.csv itself is unchanged and still has them.
+const HIDDEN_COLS = new Set([
+  "id", "analytics_name", "name_key", "description_key", "inventory_item_id",
+  "asset_manifest_id", "target_generator_asset_manifest_id", "set_modifier_target",
+]);
 // Columns that are always sorted/aligned as numbers when all their values parse.
 // Rarity order below is a presentation choice (common → legendary, then limited).
 const RARITY_ORDER = ["common", "uncommon", "rare", "super.rare", "ultra.rare", "legendary", "limited"];
@@ -208,7 +214,6 @@ function render() {
       const td = document.createElement("td");
       if (numericCols.has(col)) td.className = "num";
       else if (col === "description_en") td.className = "desc";
-      else if (/(^id$|_id$|_key$|manifest)/.test(col) && col !== "rarity_id" && col !== "group_id" && col !== "set_rarity_id") td.className = "id";
       td.textContent = display(col, r[col]);
       row.append(td);
     }
@@ -237,11 +242,15 @@ async function init() {
   const res = await fetch("equipment.csv");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const rows = parseCSV(await res.text());
-  headers = rows[0];
+  const csvHeaders = rows[0];
+  // Name and Description first, then the remaining columns in CSV order.
+  const lead = ["name_en", "description_en"];
+  headers = [...lead.filter(h => csvHeaders.includes(h)),
+             ...csvHeaders.filter(h => !lead.includes(h) && !HIDDEN_COLS.has(h))];
   data = rows.slice(1).map(cells => {
     const o = {};
-    headers.forEach((h, i) => o[h] = cells[i] ?? "");
-    o._text = cells.join(" \u0000 ").toLowerCase();
+    csvHeaders.forEach((h, i) => { if (headers.includes(h)) o[h] = cells[i] ?? ""; });
+    o._text = headers.map(h => o[h]).join(" \u0000 ").toLowerCase();  // search ignores hidden columns
     return o;
   });
   // A column is numeric if every non-empty value is a plain number.
