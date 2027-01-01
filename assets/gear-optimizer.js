@@ -49,8 +49,42 @@ const LIVE_EVENTS = [
   ["thanksgiving", "Thanks-Gizmo"], ["themepark", "1% Land"], ["valentines", "For the Love of Money"],
 ];
 const LIVE_PVP = [["profitmasters", "Profit Wars"], ["anime", "Clash of Cash"]];
-// Known tap-booster definitions (effect / active s / recharge s) from the cached game config.
-const LIVE_TAP = {mars: [2, 30, 10800], arcade: [15, 10, 14400]};
+// Board-wide profit boosters ("ProfitCaster", tap booster): effect, active s, refill s.
+// From the wiki event pages (adventure-capitalist.fandom.com, read 2027-01-01);
+// arcade and Mars match the game's own config. "assumed" = the wiki gives no refill.
+const BOOSTERS = {
+  themepark: {e: 33, act: 10, rech: 10800, name: "Line Skip 3000"},
+  allstar: {e: 15, act: 9, rech: 14400, name: "Cash Fountain"},
+  arcade: {e: 15, act: 10, rech: 14400, name: "Button Masher", src: LIVE ? "game" : "wiki"},
+  time: {e: 15, act: 9.9, rech: 14400, name: "Skip Time Machine"},
+  space: {e: 12, act: 10, rech: 14400},
+  sports: {e: 9, act: 10, rech: 14400, name: "Profit Enhancers"},
+  easter: {e: 12, act: 10, rech: 14400, name: "Lucky Charmer"},
+  profitabowl: {e: 12, act: 10, rech: 14400, name: "Electrolytning"},
+  cartoon: {e: 20, act: 10, rech: 10800, name: "Channel Surfer"},
+  thanksgiving: {e: 11, act: 10, rech: 14400, name: "Profit Baster"},
+  holiday: {e: 12, act: 30, rech: 10800, name: "Gift Booster Deluxe"},
+  halloweenblockparty: {e: 12, act: 10, rech: 10800, name: "Run For It!"},
+  medieval: {e: 9, act: 9, rech: 14400, name: "Profit-Seer 3000", assumed: true},
+  xmas: {e: 25, act: 10, rech: 14400, name: "Wrapper 3000", assumed: true},
+  // Live Mars: the game config (x2, 30 s, 3 h). Legacy: the wiki's Mars page (2 h; duration not given, 30 s assumed).
+  mars: LIVE ? {e: 2, act: 30, rech: 10800, name: "Profit Martians", src: "game"}
+             : {e: 2, act: 30, rech: 7200, name: "Profit Martians", actAssumed: true},
+  // No booster that hits every business:
+  halloween: {none: "This event has no booster."}, hero: {none: "This event has no booster."},
+  newyears: {none: "This event has no booster."},
+  blackfriday: {none: "This event's booster hits one random business, not the whole board."},
+  fusfood: {none: "This event's booster hits one business at a time, not the whole board."},
+  earth: {none: "Earth has no booster."}, moon: {none: "The Moon has no booster."},
+};
+const LEGACY_BOOSTER_KEY = {
+  ThemePark: "themepark", Arcade: "arcade", TimeTravel: "time", Space: "space", Sports: "sports",
+  Easter: "easter", ProfitABowl: "profitabowl", Cartoon: "cartoon", ThanksGiving: "thanksgiving",
+  Holiday: "holiday", HalloweenBlockParty: "halloweenblockparty", Medieval: "medieval", Xmas: "xmas",
+  Mars: "mars", Halloween: "halloween", SuperHero: "hero", NewYears: "newyears", BlackFriday: "blackfriday",
+  Earth: "earth", Moon: "moon",
+};
+const boosterFor = key => BOOSTERS[LIVE ? key : LEGACY_BOOSTER_KEY[key]];
 const LEGACY_PLANETS = ["Earth", "Moon", "Mars"];
 const LEGACY_EVENT_NAMES = {
   Arcade: "Insert Coins to Continue", BlackFriday: "Black & Blue Friday", Cartoon: "Saturday Morning Fever",
@@ -575,13 +609,21 @@ function syncVisibility(s) {
     lastCtx = ctxKey;
     fillFocus(s);
     s.focus = val("focus") || "";
-    // Pre-fill the known tap booster for this board (live).
-    if (LIVE && $("boostMode")) {
-      const def = LIVE_TAP[s.ctx.key];
-      if (def && !restoring) { $("boostE").value = def[0]; $("boostAct").value = def[1]; $("boostRech").value = def[2]; }
-      $("boostKnown").textContent = def ? `This board's booster: ×${def[0]} for ${def[1]} s, recharging ${def[2] / 3600} h.`
-        : "Not every board has a tap booster; only pick one if yours does.";
-    }
+    // Pre-fill this board's booster from the wiki table (not while restoring saved settings).
+    const def = boosterFor(s.ctx.key);
+    if (def && !def.none && !restoring) {
+      $("boostMode").value = "cycle";
+      $("boostE").value = def.e; $("boostAct").value = def.act; $("boostRech").value = def.rech;
+    } else if (!restoring) $("boostMode").value = "none";
+    let note;
+    if (def && def.none) note = def.none;
+    else if (def) note = `${def.name ? `“${def.name}”: ` : ""}×${def.e} for ${def.act} s, refills in ${def.rech / 3600} h`
+      + (def.assumed ? " (the wiki gives no refill time, 4 h assumed)" : "")
+      + (def.actAssumed ? " (the wiki gives no duration, 30 s assumed)" : "")
+      + (def.src === "game" ? ". Values from the game's own config." : ". Values from the wiki.")
+      + " Tapping the icon keeps it running, so pick “Always on” if you keep tapping.";
+    else note = "No data for this board. Only pick a booster if yours has one.";
+    $("boostKnown").textContent = note;
   }
   $("levelRow").hidden = val("pool") !== "all";
   $("levelN").hidden = val("levelMode") !== "fixed";

@@ -94,15 +94,15 @@
       <label>Booster
         <select id="boostMode">
           <option value="none">None on this board</option>
-          <option value="cycle">Normal use (effect, active time, recharge)</option>
-          <option value="always">Always on (e.g. a mod's infinite boost)</option>
+          <option value="cycle">Normal use (effect, active time, refill)</option>
+          <option value="always">Always on (keep tapping, or a mod's infinite boost)</option>
         </select>
         <span class="hint" id="boostKnown"></span>
       </label>
       <div id="boostCustom" class="row3" hidden>
         <label>Effect (×) <input id="boostE" type="number" min="0" step="any" value="2"></label>
         <label>Active (s) <input id="boostAct" type="number" min="0" step="any" value="30"></label>
-        <label>Recharge (s) <input id="boostRech" type="number" min="0" step="any" value="10800"></label>
+        <label>Refill (s) <input id="boostRech" type="number" min="0" step="any" value="10800"></label>
       </div>
     </fieldset>
   </form>
@@ -120,6 +120,8 @@
       <li>While the ad boost runs, it goes into the same additive pool as profit gear. So with the boost always on, profit gear is worth less than the raw number suggests, and ad boost gear adds to the ×2 rather than multiplying.</li>
       <li>Angel gear adds to your profit per angel. With many angels its value levels off at <em>1 + gear ÷ (profit per angel)</em>.</li>
       <li>Not counted: discount gear, booster recharge gear, and suit bonuses that give gold or megabucks instead of profit.</li>
+      <li>When a boost runs only part of the time, the result is what the gear adds to your earnings over time: each state counts for the share of time it applies. If you swap gear when a boost starts or ends, check 0% and 100% separately.</li>
+      <li>Booster numbers are filled in from the event pages on the <a href="https://adventure-capitalist.fandom.com/" rel="noopener">AdVenture Capitalist wiki</a> when you pick a board. Change them if your game shows different values.</li>
       <li>The result is the multiplier from gear alone, on top of all your other boosts. “Just as good” lists pieces you can swap in without losing anything.</li>
     </ul>
   </details>
