@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Equipment table</title>
+<title>Equipment table · AdVenture Capitalist</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -23,6 +23,9 @@
   header { padding-top: 24px; }
   h1 { margin: 0 0 4px; font-size: 1.6rem; }
   .sub { margin: 0 0 16px; color: var(--muted); }
+  .crumbs { margin-bottom: 14px; font-size: .9rem; color: var(--muted); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .crumbs li + li::before { content: "›"; margin-right: 6px; }
   a { color: var(--accent); }
   .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 10px; }
   .controls label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
@@ -57,6 +60,13 @@
 </head>
 <body>
 <header>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../">AdCap</a></li>
+      <li aria-current="page">Equipment</li>
+    </ol>
+  </nav>
   <h1>Equipment table</h1>
   <p class="sub">Search, filter and sort in your browser, or <a href="equipment.csv" download>download the raw CSV</a> to use in your own tools.</p>
 </header>
