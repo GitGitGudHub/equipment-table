@@ -78,11 +78,11 @@
          color: var(--muted); font-variant-numeric: tabular-nums; min-height: 52px; }
   .lvl > div { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
   .lvl button { padding: 1px 7px; font-size: .85rem; line-height: 1.4; }
-  .lvl input { width: 2.8em; min-width: 0; padding: 2px 3px; text-align: center; font-size: .85rem; -moz-appearance: textfield; }
+  .lvl input { width: 3.2em; min-width: 0; padding: 2px 3px; text-align: center; font-size: .85rem; -moz-appearance: textfield; }
   .lvl input::-webkit-inner-spin-button, .lvl input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .lvl .maxbtn { font-size: .72rem; padding: 2px 6px; }
   .item.maxed .lvl .maxbtn { display: none; }
-  .lvl .at-max { display: none; color: var(--gold); font-weight: 600; }
+  .lvl .at-max { display: none; color: var(--gold); font-weight: 600; white-space: nowrap; }
   .item.maxed .lvl .at-max { display: inline; }
   .item:not(.owned) .lvl > * { visibility: hidden; }
 
@@ -107,7 +107,7 @@
 
   <header>
     <h1>Collection tracker</h1>
-    <p class="lead">Click a piece to mark it as collected, then set its level. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
+    <p class="lead">Click a piece to mark it as collected, then set its level. Levels past an item's max level are allowed, but count the same as max. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
   </header>
 
   <noscript><p>This page needs JavaScript.</p></noscript>
@@ -195,6 +195,7 @@ const byName = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", num
 // chars. Items not in the list are not collected. Entries whose hash is no
 // longer in the data (e.g. a removed item) are kept as-is, not dropped.
 const COOKIE = "adcap_collection_", CHUNK = 3600, MAX_AGE = 400 * 24 * 3600;
+const LEVEL_LIMIT = 999;                            // 2 base-36 chars hold up to 1295
 function hashKey(id) {                              // FNV-1a 32-bit, mod 36^5
   let h = 0x811c9dc5;
   for (const b of new TextEncoder().encode(id)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
@@ -215,7 +216,7 @@ function decode(s) {
   for (let i = 1; i < s.length; i += 7) {
     const key = s.slice(i, i + 5), lvl = parseInt(s.slice(i + 5, i + 7), 36);
     const it = byKey.get(key);
-    if (it) levels.set(it.id, Math.min(Math.max(lvl || 1, 1), it.max));
+    if (it) levels.set(it.id, Math.min(Math.max(lvl || 1, 1), LEVEL_LIMIT));
     else unknown.push(s.slice(i, i + 7));
   }
   return true;
@@ -303,7 +304,7 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const isOwned = it => levels.has(it.id);
-const isMaxed = it => levels.get(it.id) === it.max;
+const isMaxed = it => (levels.get(it.id) || 0) >= it.max;
 const iconSrc = id => `icons/${id}.webp`;
 
 function buildItem(it) {
@@ -314,28 +315,28 @@ function buildItem(it) {
     el("span", {className: "rar", textContent: rarityLabel(it.rarity)}));
   tile.addEventListener("click", () => setLevel(it, isOwned(it) ? 0 : 1));
 
-  const lvl = el("div", {className: "lvl"});
-  if (it.max > 1) {
-    const input = el("input", {type: "number", min: 1, max: it.max, inputMode: "numeric",
-                               ariaLabel: `Level of ${it.name}`});
-    input.addEventListener("change", () => {
-      const v = parseInt(input.value, 10);
-      setLevel(it, Number.isFinite(v) ? Math.min(Math.max(v, 1), it.max) : levels.get(it.id) || 1);
-    });
-    const minus = el("button", {type: "button", textContent: "−", ariaLabel: `Lower level of ${it.name}`});
-    const plus = el("button", {type: "button", textContent: "+", ariaLabel: `Raise level of ${it.name}`});
-    const maxb = el("button", {type: "button", className: "maxbtn", textContent: "Max",
-                               ariaLabel: `Set ${it.name} to max level`});
-    minus.addEventListener("click", () => setLevel(it, Math.max(1, (levels.get(it.id) || 1) - 1)));
-    plus.addEventListener("click", () => setLevel(it, Math.min(it.max, (levels.get(it.id) || 0) + 1)));
-    maxb.addEventListener("click", () => setLevel(it, it.max));
-    lvl.append(el("div", {}, minus, input, plus),
-               el("div", {}, el("span", {textContent: `of ${it.max}`}), maxb,
-                  el("span", {className: "at-max", textContent: "· max"})));
-    it.input = input;
-  } else {
-    lvl.append(el("div", {}, el("span", {className: "at-max", textContent: "★ Max level 1"})));
-  }
+  // Levels may go past the item's max level (LEVEL_LIMIT is what the cookie can hold);
+  // anything at or above max counts as maxed, the extra levels add nothing to the %.
+  const clamp = v => Math.min(Math.max(v, 1), LEVEL_LIMIT);
+  const input = el("input", {type: "number", min: 1, max: LEVEL_LIMIT, inputMode: "numeric",
+                             ariaLabel: `Level of ${it.name} (max level ${it.max})`});
+  input.addEventListener("change", () => {
+    const v = parseInt(input.value, 10);
+    setLevel(it, Number.isFinite(v) ? clamp(v) : levels.get(it.id) || 1);
+    input.value = levels.get(it.id) || "";         // show the clamped value, even while focused
+  });
+  const minus = el("button", {type: "button", textContent: "−", ariaLabel: `Lower level of ${it.name}`});
+  const plus = el("button", {type: "button", textContent: "+", ariaLabel: `Raise level of ${it.name}`});
+  const maxb = el("button", {type: "button", className: "maxbtn", textContent: "Max",
+                             ariaLabel: `Set ${it.name} to max level`});
+  minus.addEventListener("click", () => setLevel(it, clamp((levels.get(it.id) || 1) - 1)));
+  plus.addEventListener("click", () => setLevel(it, clamp((levels.get(it.id) || 0) + 1)));
+  maxb.addEventListener("click", () => setLevel(it, it.max));
+  it.atMax = el("span", {className: "at-max"});
+  const lvl = el("div", {className: "lvl"},
+    el("div", {}, minus, input, plus),
+    el("div", {}, el("span", {textContent: `of ${it.max}`}), maxb, it.atMax));
+  it.input = input;
   it.el = el("div", {className: "item"}, tile, lvl);
   it.el.style.setProperty("--rc", rarityVar(it.rarity));
   it.tile = tile;
@@ -367,8 +368,9 @@ function paintItem(it) {
   it.el.classList.toggle("maxed", maxed);
   it.tile.setAttribute("aria-pressed", owned);
   it.tile.title = `${it.name}: ${owned ? `collected, level ${lvl} of ${it.max}` : "not collected"}. Click to ${owned ? "unmark" : "mark as collected"}.`;
-  if (it.input && document.activeElement !== it.input) it.input.value = owned ? lvl : "";
-  if (it.input) it.input.disabled = !owned;
+  if (document.activeElement !== it.input) it.input.value = owned ? lvl : "";
+  it.input.disabled = !owned;
+  it.atMax.textContent = lvl > it.max ? `· max +${lvl - it.max}` : "· max";
 }
 function paintSet(s) {
   const own = s.pieces.filter(isOwned).length, max = s.pieces.filter(isMaxed).length, n = s.pieces.length;
