@@ -58,6 +58,19 @@
     </fieldset>
 
     <fieldset>
+      <legend>Collection page</legend>
+      <label>This board's collection page
+        <select id="colTier">
+          <option value="0">Not at silver yet</option>
+          <option value="1">Silver: Flex Credit boost +2</option>
+          <option value="2">Gold: also ×6 speed</option>
+          <option value="3">Platinum: also ×25 profit</option>
+        </select>
+        <span class="hint">The card collection page for this planet or event (Collections screen). Its speed and profit rewards share pools with gear, so they make gear worth less, profit gear especially at platinum.</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
       <legend>Angels</legend>
       <label>Angel gear
         <select id="angelMode">
@@ -74,19 +87,23 @@
     </fieldset>
 
     <fieldset>
-      <legend>Ad boost</legend>
-      <label>Ad profit boost
+      <legend>Flex Credit boost (ad boost)</legend>
+      <label>Flex Credit profit boost
         <select id="adMode">
           <option value="none">I don't use it</option>
-          <option value="always">Always on (Ad Skip Pass, or 6 ads a day)</option>
+          <option value="always">Always on (pass that removes Flex Credit costs, or topping it up all day)</option>
           <option value="custom">Part of the time…</option>
         </select>
       </label>
       <label id="adCustom" hidden>Time it's running (%) <input id="adUptime" type="number" min="0" max="100" step="any" value="50"></label>
-      <label id="adEffectWrap" hidden>Boost strength (×)
-        <input id="adEffect" type="number" min="0" step="any" value="2">
-        <span class="hint">Ad boost gear only works while the boost runs, and it shares one pool with your profit gear.</span>
-      </label>
+      <div id="adEffectWrap" hidden>
+        <label id="adUpgradesWrap">“Flex Credit Boost” upgrades bought in the shop
+          <input id="adUpgrades" type="number" min="0" step="1" value="0">
+          <span class="hint">30 gold each, +2 each, permanent. They only count on Earth, Moon, Mars and More Seasons Resort, not in events.</span>
+        </label>
+        <span class="hint" id="adStrength"></span>
+        <span class="hint">Flex Credit gear only works while the boost runs, and it shares one pool with your profit gear.</span>
+      </div>
     </fieldset>
 
     <fieldset>
@@ -117,7 +134,9 @@
       <li>A piece only counts where it works. Planet gear only works on that planet, “any event” gear in every regular event, and event gear in its own event. PvP events switch off the general inventory.</li>
       <li>A piece's effect is <em>base + (level − 1) × growth</em>. <strong>Max level is not a cap.</strong> The game keeps scaling the effect past it, so levels above max are used as they are.</li>
       <li>Wearing a complete suit multiplies the effect of all three pieces by the suit bonus. Badges never get a suit bonus.</li>
-      <li>While the ad boost runs, it goes into the same additive pool as profit gear. So with the boost always on, profit gear is worth less than the raw number suggests, and ad boost gear adds to the ×2 rather than multiplying.</li>
+      <li>While the Flex Credit boost (the ad boost on mobile) runs, it goes into the same additive pool as profit gear. So with the boost always on, profit gear is worth less than the raw number suggests, and Flex Credit gear adds to the ×2 rather than multiplying.</li>
+      <li>The card collection page for a board also feeds these pools, on that board only. Silver adds +2 to the Flex Credit boost. Gold adds a speed bonus (×6 with no gear), so speed gear only adds to it: +2,000% speed turns ×6 into ×26, a ×4.3 gain instead of ×21. Platinum adds +2,500% to the profit pool, so a +5,000% profit set gives ×3 instead of ×51. The more of your page you have finished, the more speed and angel gear win over profit gear.</li>
+      <li>The Flex Credit boost is ×2, +2 for each “Flex Credit Boost” shop upgrade (planets only) and +2 with a silver collection page.</li>
       <li>Angel gear adds to your profit per angel. With many angels its value levels off at <em>1 + gear ÷ (profit per angel)</em>.</li>
       <li>Not counted: discount gear, booster recharge gear, and suit bonuses that give gold or megabucks instead of profit.</li>
       <li>When a boost runs only part of the time, the result is what the gear adds to your earnings over time: each state counts for the share of time it applies. If you swap gear when a boost starts or ends, check 0% and 100% separately.</li>

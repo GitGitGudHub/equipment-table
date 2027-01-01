@@ -38,7 +38,7 @@ const SLOTS = ["head", "shirt", "pants", "badge"];
 const SLOT_LABEL = ["Head", "Shirt", "Pants", "Badge", "Badge", "Badge"];
 
 // ---- Contexts -----------------------------------------------------------------
-const LIVE_PLANETS = [["earth", "Earth"], ["moon", "Moon"], ["mars", "Mars"], ["vacationisland", "Vacation Island"]];
+const LIVE_PLANETS = [["earth", "Earth"], ["moon", "Moon"], ["mars", "Mars"], ["vacationisland", "More Seasons Resort"]];
 const LIVE_EVENTS = [
   ["allstar", "Capitalist Cakeday"], ["arcade", "Insert Coins to Continue"], ["blackfriday", "Black & Blue Friday"],
   ["cartoon", "Saturday Morning Fever"], ["capcom", "Dungeons & Dividends"], ["easter", "Making it Rain"],
@@ -103,7 +103,7 @@ const PREMIUM_ONLY = new Set([           // only from the premium suit gacha (li
 // Kind codes. "g" suffix = aimed at one business (only counts in focus mode).
 const KIND_LABEL = {
   out: "Profit", outg: "Profit (one business)", spd: "Speed", spdg: "Speed (one business)",
-  ang: "Angel bonus", ad: "Ad boost", bb: "Booster bonus", brc: "Booster recharge",
+  ang: "Angel bonus", ad: LIVE ? "Flex Credit boost" : "Ad boost", bb: "Booster bonus", brc: "Booster recharge",
 };
 
 // ---- CSV --------------------------------------------------------------------
@@ -260,7 +260,18 @@ function readSettings() {
   // Ad boost uptime and strength.
   const adm = val("adMode");
   s.adU = adm === "always" ? 1 : adm === "custom" ? Math.min(1, Math.max(0, num("adUptime", 0) / 100)) : 0;
-  s.adE = Math.max(0, num("adEffect", 2));
+  // Strength: x2 base (every planet and event config) + 2 per "Ad boost" shop upgrade
+  // (consumable ad.watch.multiplier, stacks, planets only) + 2 when this board's
+  // collection page is at silver (CollectableSilverRewardValue, own balance only).
+  // Collection page tier for this board (0 none, 1 silver, 2 gold, 3 platinum; each
+  // includes the ones below). CollectablePageModel: silver = ad boost +2, gold =
+  // "speed" FromPercentIncremental(1/5) -> cycle divisor 1 + 5 + S (EQUIPMENT.md 7),
+  // platinum = "output" FromPercentIncremental(25), the same pool as output gear.
+  s.colTier = LIVE ? Math.max(0, Math.min(3, parseInt(val("colTier"), 10) || 0)) : 0;
+  s.colSpeed = s.colTier >= 2 ? 5 : 0;
+  s.colProfit = s.colTier >= 3 ? 25 : 0;
+  s.adE = 2 + (ctx.type === "planet" ? 2 * Math.max(0, Math.round(num("adUpgrades", 0))) : 0)
+        + (s.colTier >= 1 ? 2 : 0);
   // Booster.
   s.boostMode = val("boostMode");
   s.boostE = Math.max(0, num("boostE", 2));
@@ -284,16 +295,17 @@ function readSettings() {
 function makeScorer(s) {
   const angel = A => 1 + s.angelCoef * A;
   if (LIVE) {
-    const u = s.adU, E = s.adE;
-    const base = (1 - u) + u * E;                   // no gear
-    const w = s.tapW;
+    const u = s.adU, E = s.adE, P = s.colProfit, Bs = s.colSpeed, w = s.tapW;
+    // One additive output pool: gear (+1 base restoration with a board-wide piece; a
+    // business-specific piece alone is a pure multiplier), the collection platinum
+    // bonus P, and while the ad boost runs its strength E plus ad gear. An empty pool
+    // is x1. Averaged over the ad-boost uptime u, relative to wearing no gear.
+    const withGear = (X, o, ob, ad) => (X > 0 || o > 0 ? (ob > 0 ? 1 : 0) + o + X + ad : 1);
+    const noGear = X => (X > 0 ? X : 1);
+    const base = (1 - u) * noGear(P) + u * noGear(P + E);
     return (o, ob, sp, a, ad, bb) => {
-      // The +1 base restoration comes only with a board-wide output piece; a
-      // business-specific one alone is a pure multiplier (x c). No output gear = x1.
-      const off = ob > 0 ? 1 + o : o > 0 ? o : 1;
-      const on = (ob > 0 ? 1 : 0) + o + E + ad;
-      const outF = base > 0 ? ((1 - u) * off + u * on) / base : 1 + o;
-      return outF * (1 + sp) * angel(a) * (1 + w * bb);
+      const outF = ((1 - u) * withGear(P, o, ob, 0) + u * withGear(P + E, o, ob, ad)) / base;
+      return outF * ((1 + Bs + sp) / (1 + Bs)) * angel(a) * (1 + w * bb);
     };
   }
   // Legacy: average of T(t) over the ad (u_ad) and booster (u_b) states; T = sum, or 1 if the sum is 0.
@@ -478,9 +490,11 @@ function poolRows(best, s) {
   const [o, , sp, a, ad, bb, brc] = best.pools;
   const rows = [];
   if (LIVE) {
-    rows.push(["Profit gear", "+" + fmtN(o * 100) + "%", s.adU > 0 ? `shares one pool with the ad boost (×${fmtN(s.adE)}${ad ? ` + ${fmtN(ad * 100)}% from ad gear` : ""})` : `×${fmtN(1 + o)}`]);
-    if (ad || s.adU > 0) rows.push(["Ad boost gear", "+" + fmtN(ad * 100) + "%", s.adU > 0 ? `counts while the ad boost runs (${fmtN(s.adU * 100)}% of the time)` : "not counted: no ad boost"]);
-    rows.push(["Speed gear", "+" + fmtN(sp * 100) + "%", `×${fmtN(1 + sp)}`]);
+    const shares = [s.colProfit ? "the collection bonus (+2,500%)" : "", s.adU > 0 ? `the Flex Credit boost (×${fmtN(s.adE)}${ad ? ` + ${fmtN(ad * 100)}% from Flex Credit gear` : ""})` : ""].filter(Boolean);
+    rows.push(["Profit gear", "+" + fmtN(o * 100) + "%", shares.length ? "shares one pool with " + shares.join(" and ") : `×${fmtN(1 + o)}`]);
+    if (ad || s.adU > 0) rows.push(["Flex Credit gear", "+" + fmtN(ad * 100) + "%", s.adU > 0 ? `counts while the boost runs (${fmtN(s.adU * 100)}% of the time)` : "not counted: no Flex Credit boost"]);
+    rows.push(["Speed gear", "+" + fmtN(sp * 100) + "%", `×${fmtN((1 + s.colSpeed + sp) / (1 + s.colSpeed))}`
+      + (s.colSpeed ? " (adds to the collection's ×6 speed)" : "")]);
     rows.push(["Angel gear", "+" + fmtN(a * 100) + "% per angel", s.angelCoef > 0 ? `×${fmtN(1 + s.angelCoef * a)}` : "not counted"]);
     if (bb || s.tapW > 0) rows.push(["Tap booster gear", "+" + fmtN(bb * 100) + "%", s.tapW > 0 ? `×${fmtN(1 + s.tapW * bb)} on average` : "not counted: no booster"]);
   } else {
@@ -631,7 +645,11 @@ function syncVisibility(s) {
   $("angelCountWrap").hidden = val("angelMode") !== "count";
   $("angelPctWrap").hidden = val("angelMode") === "none";
   $("adCustom").hidden = val("adMode") !== "custom";
-  if ($("adEffectWrap")) $("adEffectWrap").hidden = val("adMode") === "none";
+  if ($("adEffectWrap")) {
+    $("adEffectWrap").hidden = val("adMode") === "none";
+    $("adUpgradesWrap").hidden = s.ctx.type !== "planet";
+    $("adStrength").textContent = `Your Flex Credit boost here: ×${s.adE}.`;
+  }
   $("boostCustom").hidden = val("boostMode") === "none" || (LIVE && val("boostMode") === "always");
   if ($("subRow")) $("subRow").hidden = !(s.ctx.type === "planet" && s.ctx.key === "Earth");
   const n = owned.size;
@@ -640,7 +658,7 @@ function syncVisibility(s) {
 
 const FORM_KEY = LIVE ? "adcap_gearopt" : "adcap_legacy_gearopt";
 const FORM_IDS = ["ctx", "focus", "pool", "levelMode", "levelN", "noPremium", "angelMode", "angelCount", "angelPct",
-  "adMode", "adUptime", "adEffect", "boostMode", "boostE", "boostAct", "boostRech", "shopMult", "subscription"];
+  "adMode", "adUptime", "adUpgrades", "colTier", "boostMode", "boostE", "boostAct", "boostRech", "shopMult", "subscription"];
 let restoring = false;
 function saveForm() {
   const o = {};
