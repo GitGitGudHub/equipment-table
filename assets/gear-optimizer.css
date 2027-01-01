@@ -30,6 +30,7 @@ input[type="checkbox"] { padding: 0; }
 .controls .row3 input { min-width: 0; }
 [hidden] { display: none !important; }
 
+
 .results { min-width: 0; }
 .results h3 { margin: 24px 0 8px; font-size: 1.05rem; }
 .total { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }

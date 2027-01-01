@@ -1,0 +1,31 @@
+<p>The game doesn't keep its save in a normal file; it stores it in the Windows registry. You export that into a small <code>.reg</code> file (or, on Linux, pick the registry file Proton keeps) and choose it with <strong>Import save file</strong>. <strong>The file is read right here in your browser and never uploaded anywhere.</strong></p>
+<p class="note">Close AdVenture Capitalist first: the game writes the latest progress when it exits.</p>
+
+<h3>Windows (Steam)</h3>
+<ol>
+  <li>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>cmd</code> and press <kbd>Enter</kbd>.</li>
+  <li>Paste this line and press <kbd>Enter</kbd>:
+    <pre>reg export "HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!" "%USERPROFILE%\Downloads\adcap-save.reg" /y</pre>
+    It should answer <em>The operation completed successfully.</em></li>
+  <li>Click <strong>Import save file</strong> and choose <code>adcap-save.reg</code> in your <strong>Downloads</strong> folder.</li>
+</ol>
+<p class="note">Prefer clicking? Open <strong>regedit</strong>, go to <code>HKEY_CURRENT_USER\Software\Hyper Hippo Productions Ltd.\AdCap!</code>, right-click <strong>AdCap!</strong> → <strong>Export</strong>, and save the <code>.reg</code> file. The export only holds this game's settings.</p>
+
+<h3>Linux and Steam Deck (Proton)</h3>
+<p>The save is in a file called <code>user.reg</code> inside the game's Proton folder, <code>steamapps/compatdata/346900/pfx/</code>. That folder sits in whichever Steam library the game is installed in, so its full path differs between PCs. On Steam Deck, switch to <strong>Desktop Mode</strong> first.</p>
+<p><strong>Easiest: let a terminal find it.</strong> Open a terminal (Konsole on Steam Deck), paste this and press <kbd>Enter</kbd>. It searches every drive, which can take a minute, and copies the save to your Downloads folder:</p>
+<pre>cp "$(find / -path '*/compatdata/346900/pfx/user.reg' -printf '%T@ %p\n' 2&gt;/dev/null | sort -n | tail -1 | cut -d' ' -f2-)" ~/Downloads/adcap-save.reg</pre>
+<p>Then click <strong>Import save file</strong> and choose <code>adcap-save.reg</code> in <strong>Downloads</strong>.</p>
+<p><strong>Or find it through Steam:</strong></p>
+<ol>
+  <li>In your Steam library, right-click <strong>AdVenture Capitalist</strong> → <strong>Manage</strong> → <strong>Browse local files</strong>. A file manager opens in <code>…/steamapps/common/AdVenture Capitalist</code>.</li>
+  <li>Go up two folders to <code>steamapps</code>, then open <code>compatdata</code> → <code>346900</code> → <code>pfx</code>.</li>
+  <li>Copy <code>user.reg</code> to your Downloads folder and import it from there. Or copy the folder's path from the file manager, click <strong>Import save file</strong>, press <kbd>Ctrl</kbd>+<kbd>L</kbd> and paste it.</li>
+</ol>
+<p class="note">Usual locations: <code>~/.steam/steam/steamapps/compatdata/346900/pfx/user.reg</code> (games on the main drive, including Steam Deck internal storage), <code>~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/346900/pfx/user.reg</code> (Flatpak Steam), or <code>/run/media/…/steamapps/compatdata/346900/pfx/user.reg</code> (Steam Deck SD card). Folders starting with a dot are hidden; <kbd>Ctrl</kbd>+<kbd>H</kbd> shows them in most file pickers.</p>
+<p class="note"><code>user.reg</code> holds the whole Windows registry of the game's Proton prefix; the page only reads the AdCap save value out of it.</p>
+
+<h3>Mac, iPhone, iPad and Android</h3>
+<p class="note">Not supported: the mobile games don't expose their save, and the Mac save format hasn't been checked. Enter your items and cards by hand in the trackers instead.</p>
+
+<p class="note">Importing replaces what the collection tracker and the Connections tracker hold in this browser with what your save says. Copy their backup codes (bottom of each tracker page) first if you want to keep your own marks.</p>

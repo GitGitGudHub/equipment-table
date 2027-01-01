@@ -1,0 +1,235 @@
+page,order,id,inventory_id,name,job_title,skill
+earth,42,connection.earth.lemon,inventory.connection.earth.lemon,Cabe Johnson,Sr. Lemonade Barista,Spells 99% of Names Correctly
+earth,43,connection.earth.news,inventory.connection.earth.news,Perry Black,Editor-in-Chief,Writing catchy headlines
+earth,44,connection.earth.car,inventory.connection.earth.car,W.W. Heisenbird,Soap Chemist,Never leaves streaks
+earth,45,connection.earth.pizza,inventory.connection.earth.pizza,Mama Sean,Cheese Distribution Expert,Making that cheddar!
+earth,46,connection.earth.donut,inventory.connection.earth.donut,Jim Thorton,Sprinkle Scientist,Glazes 10 nonagintillion donuts an hour
+earth,47,connection.earth.shrimp,inventory.connection.earth.shrimp,Forest Trump,Crustacean Interpreter,Eats 40 million krill in a single sitting
+earth,48,connection.earth.hockey,inventory.connection.earth.hockey,Dawn Cheri,Lead Puck Purchaser,Wears a different suit each day
+earth,49,connection.earth.movie,inventory.connection.earth.movie,Stefani Speilburger,Bestest Boy Grip,Finding the perfect shot
+earth,50,connection.earth.bank,inventory.connection.earth.bank,The Dark Lord,Vault Auditor M.D.,Knows how to use an abacus
+earth,51,connection.earth.oil,inventory.connection.earth.oil,Derrick Plainview,Petroleum Siphoner,Average bowling score of 300
+moon,131,connection.moon.shoe,inventory.connection.moon.shoe,Buzz Cobbler,Shoe Fitter,Cooks amazing soul food
+moon,132,connection.moon.booth,inventory.connection.moon.booth,Gracie Stone,Space Survivalist,Expertise in wibbly-wobbly stuff
+moon,133,connection.moon.clone,inventory.connection.moon.clone,Dolly Pardon,Genetic Genius,Always stays warm
+moon,134,connection.moon.express,inventory.connection.moon.express,Jean Luc Turanga,Bold Captain,Plays the flute
+moon,135,connection.moon.bar,inventory.connection.moon.bar,Strange Lange,Air Quality Advisor,Holds the record for holding breath
+moon,136,connection.moon.farm,inventory.connection.moon.farm,Hurdy Gurdy,Artificial Rancher,Has an impressive octave range
+moon,137,connection.moon.mine,inventory.connection.moon.mine,Nick Gromcraft,Space Cheese Artisan,Master of the curds
+moon,138,connection.moon.park,inventory.connection.moon.park,Willy Dizzy,Gravity Lift Operator,A magician with physics
+moon,139,connection.moon.werewolf,inventory.connection.moon.werewolf,Mike Jameson Wolf,Lycanthropologist,Is one with the moon
+moon,140,connection.moon.laser,inventory.connection.moon.laser,Dr. Bad News,Zap Inspector,Knows a lot about sharks
+mars,111,connection.mars.shoe,inventory.connection.mars.shoe,Dirtwood Redsmith,Crater Custodian,Never needs a haircut
+mars,112,connection.mars.booth,inventory.connection.mars.booth,General Candy Coates,Nougat Nutritionist,Has never had a cavity
+mars,113,connection.mars.clone,inventory.connection.mars.clone,"Carlos ""Roundhouse"" Ray",Masculinity Influencer,Can beat the sun in a staring contest
+mars,114,connection.mars.express,inventory.connection.mars.express,M. Wong,Buggle Breeder,Doesn't find spiders icky
+mars,115,connection.mars.bar,inventory.connection.mars.bar,Hekhov A. Guy,Portal Operator,Completely fireproof
+mars,116,connection.mars.farm,inventory.connection.mars.farm,Sister Ack,Spiritual Advisor,Shoots first and makes peace later
+mars,117,connection.mars.mine,inventory.connection.mars.mine,Tommy K. Quaid,Cerebral Cortexter,Uses the other 90% of his brain
+mars,118,connection.mars.park,inventory.connection.mars.park,Marty Landsajob,Sr. Price Gouger,Eats a lot of carrots
+mars,119,connection.mars.laser,inventory.connection.mars.laser,Lieutenant Wildwebs,Arachnid Architect,His mustache naturally looks that way
+vacationisland,263,connection.vacationisland.hotel,inventory.connection.vacationisland.hotel,Alf Wayne,Butler,Can handle any situation that arises.
+vacationisland,264,connection.vacationisland.sleep,inventory.connection.vacationisland.sleep,Cucu Rubita,Beauty Visionary,Keeps you looking and feeling your best.
+vacationisland,265,connection.vacationisland.buffet,inventory.connection.vacationisland.buffet,Micheline Star,Culinary Alchemist,"Can blend, reduce, combine, anything."
+vacationisland,266,connection.vacationisland.juggling,inventory.connection.vacationisland.juggling,P.T. Varnum,MC of Entertainment,Delights and amazes everyone.
+vacationisland,267,connection.vacationisland.slushies,inventory.connection.vacationisland.slushies,Greta Greenberg,Sustainability Queen,Risk management is her greatest strength.
+vacationisland,268,connection.vacationisland.clinic,inventory.connection.vacationisland.clinic,Luis Splitt,Beauty Edaphologist,Communicates in a clean and clear manner.
+vacationisland,269,connection.vacationisland.surfing,inventory.connection.vacationisland.surfing,Goborg Joe,Indestructible,Pushes limits and has fun doing it.
+vacationisland,270,connection.vacationisland.jousting,inventory.connection.vacationisland.jousting,Commodore Styx,Celebrated Celebrity,Can captain any vessle.
+vacationisland,271,connection.vacationisland.shark,inventory.connection.vacationisland.shark,Ching Shih the Fifth,CEO of Exploration,Navigates uncharted territories like a boss.
+vacationisland,272,connection.vacationisland.submarine,inventory.connection.vacationisland.submarine,The King,Micromanagement Royalty,Designer to the stars; celebrities as well.
+themepark,218,connection.themepark.lane,inventory.connection.themepark.lane,Lemmy Parker,Citrust Fund Kid,Makes everything look easy peasy
+themepark,219,connection.themepark.dots,inventory.connection.themepark.dots,J. Kanine,Beluga Bootlegger,Calls everyone Ol' Sport
+themepark,220,connection.themepark.cork,inventory.connection.themepark.cork,Bubsy Casanova,Maritime Romeo,Can repel women in 0.3 seconds flat
+themepark,221,connection.themepark.dodo,inventory.connection.themepark.dodo,Michelle Dee Cathy,Avian Appendage Expert,Volunteers at the burn ward
+themepark,222,connection.themepark.zoo,inventory.connection.themepark.zoo,John Crikemond,Creature Collector,Gives great ear scratches :3
+themepark,223,connection.themepark.stick,inventory.connection.themepark.stick,Dom Dijon,Limo Driver,The best at small talk
+themepark,224,connection.themepark.tower,inventory.connection.themepark.tower,Dave N. Gineer,Elevator Operator,"He's the strong, silent type"
+themepark,225,connection.themepark.coaster,inventory.connection.themepark.coaster,"Crash ""D"" Woody",Roller Coaster Tester,Can withstand a lot of damage
+themepark,226,connection.themepark.hill,inventory.connection.themepark.hill,Big Willy Branberg,Amusement Park Magnate,Almost as rich as the Capitalist
+holiday,102,connection.holiday.saplings,inventory.connection.holiday.saplings,Charles Bruut,Tree Trimmer,I am Bruut
+holiday,103,connection.holiday.bell,inventory.connection.holiday.bell,Ag Bailey,Chief Ding-a-ling,Really resonates with people
+holiday,104,connection.holiday.blaster,inventory.connection.holiday.blaster,The Solo Ralphie,Scope Inspector,Fastest shooter in the west AND east!
+holiday,105,connection.holiday.varnish,inventory.connection.holiday.varnish,Anthony Griswalder,Head Shellac-er,Shines at every opportunity!
+holiday,106,connection.holiday.traps,inventory.connection.holiday.traps,Kevin “Dutchman” McGoldjunk,Paint-Can Fastener,Independent and resourceful
+holiday,107,connection.holiday.tanks,inventory.connection.holiday.tanks,Bernardo Commando,Contentment Captain,Dabbles in turkey basting
+holiday,108,connection.holiday.fuzzee,inventory.connection.holiday.fuzzee,Bob Gross,Fuzzee Hair Stylist,Covers mistakes with happy little trees
+holiday,109,connection.holiday.brodoll,inventory.connection.holiday.brodoll,Postman Sinboost,Cheer Courier,Neither snow nor rain can stop him
+holiday,110,connection.holiday.beast,inventory.connection.holiday.beast,Fry Grinchi,Beast Barbecuer,Mayor of Flav-who-town
+halloweenblockparty,93,connection.halloweenblockparty.golden,inventory.connection.halloweenblockparty.golden,Dr. Granny Applesmith Ph.D,Fruit Physician,Making the pain go away
+halloweenblockparty,94,connection.halloweenblockparty.clown,inventory.connection.halloweenblockparty.clown,Artur E. Clogger,Mirror Installer,Able to read backwards
+halloweenblockparty,95,connection.halloweenblockparty.cereal,inventory.connection.halloweenblockparty.cereal,Hellraisin Bran,Scoop Monitor,Full of fiber!
+halloweenblockparty,96,connection.halloweenblockparty.tale,inventory.connection.halloweenblockparty.tale,Tiffany Good Gal,Bippity Booper,Fluent in gibberish
+halloweenblockparty,97,connection.halloweenblockparty.trick,inventory.connection.halloweenblockparty.trick,Sam 'R' Strangekiss,Debonair Demon,Great at swing dancing
+halloweenblockparty,98,connection.halloweenblockparty.contest,inventory.connection.halloweenblockparty.contest,Slappers 00. Nly,Pocket Square Pundit,Always dressed to kill
+halloweenblockparty,99,connection.halloweenblockparty.dj,inventory.connection.halloweenblockparty.dj,Cousin Skrill It,Sr. Beat Dropper,Mashup master
+halloweenblockparty,100,connection.halloweenblockparty.tour,inventory.connection.halloweenblockparty.tour,Leatherwise,Sewer Conservationist,Gator wrestling
+halloweenblockparty,101,connection.halloweenblockparty.end,inventory.connection.halloweenblockparty.end,The Gradient Twins,Terrifying Twosome,Loves to play!
+blackfriday,24,connection.blackfriday.crashers,inventory.connection.blackfriday.crashers,“Johnny” J. Kool,Structural Inspector,Walls and doors won't stop him!
+blackfriday,25,connection.blackfriday.tools,inventory.connection.blackfriday.tools,Moe Powa TuulMan,Superhuman Handyman,Fixes anything with a little duct tape
+blackfriday,26,connection.blackfriday.waffles,inventory.connection.blackfriday.waffles,Mrs. T Starkworth,Syrup Saucier,Best in the universe
+blackfriday,27,connection.blackfriday.players,inventory.connection.blackfriday.players,Ray Bluemano,Lead Blu-Ray Repairman,Loved by everyone
+blackfriday,28,connection.blackfriday.coupon,inventory.connection.blackfriday.coupon,Edward Hedgefinger,Savings Stylist,Cuts perfectly on the dotted line
+blackfriday,29,connection.blackfriday.micro,inventory.connection.blackfriday.micro,“Ghoulhand” Luke Greeter,Greeting Director,Cleaning underneath appliances with ease
+blackfriday,30,connection.blackfriday.gadget,inventory.connection.blackfriday.gadget,Councilman G. “GoGo” Quimby,Gizmo Commissioner,Solves most municipal issues with a toothpick
+blackfriday,31,connection.blackfriday.trample,inventory.connection.blackfriday.trample,The Unstoppable Krusternaut,Bounce Strategist,Naut your average manager
+blackfriday,32,connection.blackfriday.vacuum,inventory.connection.blackfriday.vacuum,Shea Guy LaVince,Suction Auditor,Leaving the competition in the dust!
+allstar,0,connection.allstar.bubsy,inventory.connection.allstar.bubsy,Bubsy Casanova,Maritime Romeo,Can repel women in 0.3 seconds flat
+allstar,1,connection.allstar.drgrant,inventory.connection.allstar.drgrant,Dr. Grant Murphy,Cyborg Paleontologist,Gets the Dino DNA - Dead or Alive!
+allstar,2,connection.allstar.dwhite,inventory.connection.allstar.dwhite,D. White-Itout,Assistant to the Head Coach,Expertise in boxing and beet farming
+allstar,5,connection.allstar.lcslater,inventory.connection.allstar.lcslater,L.C. Slater,Disgraced Limousine Driver,Losing his wheels
+allstar,6,connection.allstar.lemmy,inventory.connection.allstar.lemmy,Lemmy Parker,Citrust Fund Kid,Makes everything look easy peasy
+allstar,7,connection.allstar.mact1000,inventory.connection.allstar.mact1000,Mac-T1000,Shapeshifting Inventor,Fits under most doors
+allstar,8,connection.allstar.morepowa,inventory.connection.allstar.morepowa,More Powa Tuulman,Superhuman Handyman,Can fix anything with a little duct tape
+allstar,9,connection.allstar.msthrozzle,inventory.connection.allstar.msthrozzle,Mr. Throzzle,Planetary Bus Pilot,Never needs permission slips
+allstar,10,connection.allstar.olbailey,inventory.connection.allstar.olbailey,Ol' Bailey Jack,Minister of Oceanic Oddities,Making cocktails served in shoes
+allstar,11,connection.allstar.queenofpop,inventory.connection.allstar.queenofpop,The Queen of Pop,Soda Pop Socialite,Never lets a conversation go flat
+allstar,12,connection.allstar.rachelgos,inventory.connection.allstar.rachelgos,Rachel Gosling,Kadoobies Cleaner,Hopelessly devoted to the job
+allstar,13,connection.allstar.silvia,inventory.connection.allstar.silvia,Silvia Brooks,Silversmith,Making weapons and using them
+medieval,122,connection.medieval.steed,inventory.connection.medieval.steed,D-isplay Sr.,Chief Streetglow Tech,Has fuzzy dice in every color
+medieval,123,connection.medieval.selfie,inventory.connection.medieval.selfie,Mama Weaver,Senior Spinster,"Weaves 1,000 tapestries an hour"
+medieval,124,connection.medieval.surf,inventory.connection.medieval.surf,Joffrius Autocratus,Pleeb Scouter,Has a really punchable face
+medieval,125,connection.medieval.wyvernery,inventory.connection.medieval.wyvernery,Rich Ickup,Wyvern Whisperer,Speaks at a frequency only lizards hear
+medieval,126,connection.medieval.joust,inventory.connection.medieval.joust,Lance Thatchalot,Unicorn Trainer,Has the most lustrous locks
+medieval,127,connection.medieval.armor,inventory.connection.medieval.armor,Armarachi,Gem-Cutter,Making those diamonds really sparkle!
+medieval,128,connection.medieval.centaur,inventory.connection.medieval.centaur,Pepporius,Centaur Tamer,Really rocks a mullet
+medieval,129,connection.medieval.dragon,inventory.connection.medieval.dragon,RuNerys,Queen Mutha,Serving looks and being fierce
+medieval,130,connection.medieval.rabbit,inventory.connection.medieval.rabbit,Timmicula,Hare Harbinger,Excels on bunny agility courses
+valentines,236,connection.valentines.chocolate,inventory.connection.valentines.chocolate,Sanic Shufflefast,Truffle Taster,Fitting 47 truffles in their mouth!
+valentines,237,connection.valentines.card,inventory.connection.valentines.card,Tommy Choo Choo,Candy Conductor,Blissfully ignorant
+valentines,238,connection.valentines.notebook,inventory.connection.valentines.notebook,Rachel Gosling,Kadoobies Cleaner,Hopelessly devoted to the job
+valentines,239,connection.valentines.hotsauce,inventory.connection.valentines.hotsauce,Spicy Spice,Capsaicin Extractor,Knows what she wants (really really)
+valentines,240,connection.valentines.rose,inventory.connection.valentines.rose,Axl Roseanne,Petal Groomer,Entirely thorn-resistant
+valentines,241,connection.valentines.necklace,inventory.connection.valentines.necklace,Mystery Anna,Gold Plater,Converses in morse code
+valentines,242,connection.valentines.dinner,inventory.connection.valentines.dinner,Hannib-Al Bundy,Head Portion Controller,Great listening skills
+valentines,243,connection.valentines.candy,inventory.connection.valentines.candy,Pvt. Salty Ray,Sr. Candy Engraver,Can't Speel very gud
+valentines,244,connection.valentines.unicorn,inventory.connection.valentines.unicorn,Russell Browe,Coachman Recruiter,Believes in the power of friendship
+music,153,connection.music.food,inventory.connection.music.food,Kurdt Crowbrain,Fork Tuner,Flinger of tunes
+music,154,connection.music.nwa,inventory.connection.music.nwa,Dr. Dray Z,Headphone Manufacturer,Droppin beats for DrayZ!
+music,155,connection.music.rage,inventory.connection.music.rage,Heyayhr B. Vis,Entrepreneur,"Founder of the non-business, business!"
+music,156,connection.music.prince,inventory.connection.music.prince,Prince Ali,Carpet Cleaner,Master of Genie
+music,157,connection.music.bey,inventory.connection.music.bey,Maddhonest,Lawyer,Handling the truth
+music,158,connection.music.bed,inventory.connection.music.bed,Gong Farley,Percussion Therapist,Drumming up new business
+music,159,connection.music.ken,inventory.connection.music.ken,Earnie Cash,Guitar Salesman,Won't back down
+music,160,connection.music.edm,inventory.connection.music.edm,Daft Prado G.,Disguised Disc Jockey,Meeting all your combustion needs!
+music,161,connection.music.steel,inventory.connection.music.steel,Demon Darrell,Undertaker,Preventing the dead from walking
+halloween,83,connection.halloween.raisin,inventory.connection.halloween.raisin,Raze N. Face,Sun-Drying Specialist,Rips on electric guitar
+halloween,84,connection.halloween.candy,inventory.connection.halloween.candy,B. Dandyman,Bumblebee Ambassador,Resistant to stings
+halloween,85,connection.halloween.icecream,inventory.connection.halloween.icecream,Masky McSullahan,Ice Scream Truck Driver,Accomplished jingle composer
+halloween,86,connection.halloween.cookie,inventory.connection.halloween.cookie,Bumpkin Noggin,Pumpkin Plumper,Making the best pumpkin spice lattes
+halloween,87,connection.halloween.wheat,inventory.connection.halloween.wheat,Shreddy Krueger,Wheat Reaper,"Doesn't just tear it up, he shreds!"
+halloween,88,connection.halloween.doll,inventory.connection.halloween.doll,"Charles ""Chuck"" Wesker",Haunted Doll Dealer,Responsible for 9/10 childhood fears
+halloween,89,connection.halloween.corn,inventory.connection.halloween.corn,Jonson Davoorhees,Maize Designer,Making a mean crop circle!
+halloween,90,connection.halloween.brain,inventory.connection.halloween.brain,Barb Zombie,Chief Lobotomizer,Very open-minded
+halloween,91,connection.halloween.basket,inventory.connection.halloween.basket,Bucket Head,Basket Case Manufacturer,Easy to spot in a crowd
+halloween,92,connection.halloween.chocolate,inventory.connection.halloween.chocolate,Jeff Goldgoon,Boggy Confectioner,The best neighbor you could ask for
+arcade,15,connection.arcade.bomb,inventory.connection.arcade.bomb,Jeffrey Explosion,Bomb Inspector,Tying the BOOM Together
+arcade,16,connection.arcade.sword,inventory.connection.arcade.sword,Silvia Brooks,Silversmith,Making weapons and using them
+arcade,17,connection.arcade.monkey,inventory.connection.arcade.monkey,LeCrank,Sr. Monkey Manager,Will eat overripe bananas
+arcade,18,connection.arcade.lemming,inventory.connection.arcade.lemming,Pick N. Flick,Flembotomist,Can really boogie on down!
+arcade,19,connection.arcade.boot,inventory.connection.arcade.boot,Kermy D. Frogger,Tadpole Trainer,"Lean, mean, green fighting machine"
+arcade,20,connection.arcade.bone,inventory.connection.arcade.bone,Jackie Draven,Crow King,Never forgets a face
+arcade,21,connection.arcade.bike,inventory.connection.arcade.bike,Mark Skid,Transportation Advisor,Banned from 65/70 Interstates!
+arcade,22,connection.arcade.cap,inventory.connection.arcade.cap,Coolio Squints,Button Masher Consultant,Fastest fingers in the known world!
+arcade,23,connection.arcade.gun,inventory.connection.arcade.gun,Theodore James,Space and Time Invader,Fitting 100 people into one phone booth
+space,181,connection.space.skele,inventory.connection.space.skele,Skelemorph,Vertebra Stacker,Cannot be rattled
+space,182,connection.space.droid,inventory.connection.space.droid,Rose-E,Toilet Bowl Purifier,Better than your average air freshener
+space,183,connection.space.worm,inventory.connection.space.worm,Beetlespice,Piquancy Consultant,Turns on the juice
+space,184,connection.space.shirt,inventory.connection.space.shirt,Vulkenny,First Responder,"First in, first out, not always intact!"
+space,185,connection.space.barf,inventory.connection.space.barf,Barfa the Hutt,Lead Upchucker,The gooey-iest
+space,186,connection.space.gate,inventory.connection.space.gate,Mac-T1000,Shapeshifting Inventor,Fits under most doors
+space,187,connection.space.card,inventory.connection.space.card,Roman Charges,Imperial Servant,Will do anything for the Emperor!
+space,188,connection.space.bug,inventory.connection.space.bug,Ruff Neck,Collector,Has an extensive insect collection
+space,189,connection.space.buddies,inventory.connection.space.buddies,Space Ventura,Alien Creature Investigator,Specializes in finding items lost in space 
+sports,190,connection.sports.belly,inventory.connection.sports.belly,Scot Flopula,Belly-Flopper Dietician,Quantum leaps into the water
+sports,191,connection.sports.larp,inventory.connection.sports.larp,"Bill ""Freedom"" Shrubbery",Sr. Dungeon Master,Shoots fireballs from his eyes
+sports,192,connection.sports.rock,inventory.connection.sports.rock,D. White-ltout,Assistant to the Head Coach,Expertise in boxing and beet farming
+sports,193,connection.sports.bear,inventory.connection.sports.bear,"Papa ""Iron"" Bear",Fisticuff Veteran,Bears who box don't need other skills
+sports,194,connection.sports.wrestle,inventory.connection.sports.wrestle,Violent Guacamole,Tortilla Chip Savior,Looks great in stretchy pants
+sports,195,connection.sports.bull,inventory.connection.sports.bull,"Dennie ""El Toro"" Worm",Horn Sharpener,Really popular in North Korea
+sports,196,connection.sports.eat,inventory.connection.sports.eat,Kobayash E. Hondahead,Hamburger Annihilator,Puts buffets out of business
+sports,197,connection.sports.mxc,inventory.connection.sports.mxc,Guy Blankendouche,Master of Ceremonies,Always at the scene!
+sports,198,connection.sports.esport,inventory.connection.sports.esport,J. Picholas,Game Coach,Fastest APMs in the known world
+easter,74,connection.easter.egg,inventory.connection.easter.egg,NOS-Kwik 800,The Bunninator,Making the perfect omelette
+easter,75,connection.easter.shamrock,inventory.connection.easter.shamrock,Kenneth “Broil” Rock,Luck Wrangler,Smells four-leaf clovers from a mile away
+easter,76,connection.easter.clover,inventory.connection.easter.clover,Chloe Vern Fields,Large-Scale Landscaper,Leveling entire mountain ranges
+easter,77,connection.easter.bunny,inventory.connection.easter.bunny,Don E. Huey Hefno,Lagomorphing Ladies' Man,His pipe always stays lit
+easter,78,connection.easter.pot,inventory.connection.easter.pot,Lepre Claus,Kiln Operator,"Tiny, yet terrifying"
+easter,79,connection.easter.detector,inventory.connection.easter.detector,Maurley Ripovich,Yolk Detective,Tells the best dad jokes 
+easter,80,connection.easter.rainbow,inventory.connection.easter.rainbow,Lt. LyVar La Lynch,Sr. Rain Dancer,Knows the meaning behind double rainbows
+easter,81,connection.easter.rabbit,inventory.connection.easter.rabbit,Elmer “Big Ol’” Fuut,Phalange Appraiser,Excellent manicurist
+easter,82,connection.easter.charm,inventory.connection.easter.charm,Puff “Sugar” Yucky,Mallow Maestro,Always has a smile on his face
+xmas,245,connection.xmas.sprouts,inventory.connection.xmas.sprouts,Lil' Brassicals,Cruciferous Curator,Builds and drives go-karts
+xmas,246,connection.xmas.stopit,inventory.connection.xmas.stopit,Mr C. Hobbeson,Fitness coach,Specializes in building character
+xmas,247,connection.xmas.sketch,inventory.connection.xmas.sketch,Cpt. Frank DiMoai,Chief Finance Officer,"If you can dream it, he can draw it"
+xmas,248,connection.xmas.bugs,inventory.connection.xmas.bugs,D.R. Creeper,Pestry Chef,The lesser of two weevils
+xmas,249,connection.xmas.turdy,inventory.connection.xmas.turdy,Oop C. Dook E.,Second in Command,Doesn't stink... promise!
+xmas,250,connection.xmas.housetrap,inventory.connection.xmas.housetrap,Marvin D. Inky,Soggy Sidekick,Superhuman pain threshold
+xmas,251,connection.xmas.playdough,inventory.connection.xmas.playdough,Alf E. Elf,Mold and Shape Manager,Only eats tofu shaped like a cat
+xmas,252,connection.xmas.elmo,inventory.connection.xmas.elmo,Jennifer Y,Vlogger and Influencer,B.A in wokeness
+xmas,253,connection.xmas.petcoal,inventory.connection.xmas.petcoal,Orville Diemond,Graphite Trainer,Mines his own business
+newyears,162,connection.newyears.chairs,inventory.connection.newyears.chairs,Matt 'LeChicken Coop' Cooper,Seat Stuffer,"Keeping seats cozy, clean, and com-fy!"
+newyears,163,connection.newyears.treadmill,inventory.connection.newyears.treadmill,Rev 'Run' Ronnie,Pro Runner,Never skips leg day and loves cardio
+newyears,164,connection.newyears.soda,inventory.connection.newyears.soda,The Queen of Pop,Soda Pop Socialite,Never lets a conversation go flat
+newyears,165,connection.newyears.shakes,inventory.connection.newyears.shakes,DJ Masta D,Sr. Gains Officer,Being swole is totally a skill
+newyears,166,connection.newyears.games,inventory.connection.newyears.games,Robo-Wiz,Beep Boop,Great impersonations of dial-up modems
+newyears,167,connection.newyears.flexer,inventory.connection.newyears.flexer,Billy-Bo Simmons,Hypeman Supreme,Is so hype and much flex!
+newyears,168,connection.newyears.chips,inventory.connection.newyears.chips,Deputy Moose CHiPs,Crunch Tester,Ensuring crisp for more than 70 years!
+newyears,169,connection.newyears.dumbell,inventory.connection.newyears.dumbell,L.C. Slater,Disgraced Limousine Driver,Losing his wheels
+newyears,170,connection.newyears.meat,inventory.connection.newyears.meat,Super Meat Girl,Dave's BFF,Can make patties into any shape!
+newyears,171,connection.newyears.veggie,inventory.connection.newyears.veggie,Ho Ho Toot Toot,Bean Counter,Makes spinach 100 different ways
+profitabowl,172,connection.profitabowl.fakefans,inventory.connection.profitabowl.fakefans,Ric Butkus,Cheerleeding Pupperteer,Organizing fake parties
+profitabowl,173,connection.profitabowl.dip,inventory.connection.profitabowl.dip,Ted DiBiamsay,Douple-dipper Prevention Officer,Makes a mean 19-layer full body dip
+profitabowl,174,connection.profitabowl.bbq,inventory.connection.profitabowl.bbq,Yogi Grills,Expert Grill Scrubber,Flipping patties with both hands
+profitabowl,175,connection.profitabowl.deathdining,inventory.connection.profitabowl.deathdining,P.T. Backyard,Reaper's chef,Baking non-lethal puffer fish pastry
+profitabowl,176,connection.profitabowl.budgetlite,inventory.connection.profitabowl.budgetlite,Budge Aldrin,Vaporware Microbrewer,Plays music on empty beverage cans
+profitabowl,177,connection.profitabowl.foamarm,inventory.connection.profitabowl.foamarm,Foam Montana,Foam Prothetician,Can make 6 touchdowns in one throw
+profitabowl,178,connection.profitabowl.skybox,inventory.connection.profitabowl.skybox,Mr. Rodgers,Vista-with-a-view Spotter,Can juggle zeppelins
+profitabowl,179,connection.profitabowl.hypno,inventory.connection.profitabowl.hypno,Tony Promo,Pendulum Wiggler,Friends with psychic toads
+profitabowl,180,connection.profitabowl.uniforms,inventory.connection.profitabowl.uniforms,Li'l Forgi,Chied Flow Engineer,Pumping it up!
+thanksgiving,209,connection.thanksgiving.pumpkinspiceinfuser,inventory.connection.thanksgiving.pumpkinspiceinfuser,Martha Stewbucks,Gourd Brewer,Always back by popular demand
+thanksgiving,210,connection.thanksgiving.touchfootball,inventory.connection.thanksgiving.touchfootball,Job Madden,Sportsball Manager,Has contacts all over the industry
+thanksgiving,211,connection.thanksgiving.gravy,inventory.connection.thanksgiving.gravy,McDeener Sisters,Thoughts Thickener,Often seen leaving the train station
+thanksgiving,212,connection.thanksgiving.snugxedo,inventory.connection.thanksgiving.snugxedo,Sunoru Chibi Bear,Fabric Softener,Fights evil by the moonlight
+thanksgiving,213,connection.thanksgiving.smalltalkdecoy,inventory.connection.thanksgiving.smalltalkdecoy,Tongue-Tied Roberto,Extended Family Interpreter,Fluent in every language except Sith
+thanksgiving,214,connection.thanksgiving.deliverydrones,inventory.connection.thanksgiving.deliverydrones,Brigadier R.D,Potato Masher Guru,Gets all the lumps out of gravy
+thanksgiving,215,connection.thanksgiving.fidoo,inventory.connection.thanksgiving.fidoo,Iron Whisperer 3000,Robo-Doggo Trainer,Never leaves a poop behind
+thanksgiving,216,connection.thanksgiving.leafthrower,inventory.connection.thanksgiving.leafthrower,Maury P. Hour,Senior Mediator,Excellent negotiator
+thanksgiving,217,connection.thanksgiving.turkeymultitool,inventory.connection.thanksgiving.turkeymultitool,Ash 'Smart T. Pants' Cut'em,Multi-Tool Salesman,Full of catchy one-liners
+time,227,connection.timetravel.dino,inventory.connection.timetravel.dino,Dr. Grant Murphy,Cyborg Paleontologist,Gets the Dino DNA - Dead or Alive!
+time,228,connection.timetravel.crane,inventory.connection.timetravel.crane,Murdoch Bros.,Synchronized Climbers,Always puts safety first
+time,229,connection.timetravel.razor,inventory.connection.timetravel.razor,Dana Skeeloo,Shearing Consultant,Prevents 5 o'clock shadows
+time,230,connection.timetravel.horse,inventory.connection.timetravel.horse,Corny McGallop,Carriage Calibrator,Never gets lost
+time,231,connection.timetravel.soap,inventory.connection.timetravel.soap,Sir Clean Ace,Exfoliation Expert,Putting a stop to B.O since 900 A.D
+time,232,connection.timetravel.camel,inventory.connection.timetravel.camel,"Davin ""The Hoff"" Seagull",Bae Watcher,Looks good running in slo mo
+time,233,connection.timetravel.box,inventory.connection.timetravel.box,Zachy Schreiber,Scooping Aficionado,Never kicks the litter out of the pan
+time,234,connection.timetravel.trap,inventory.connection.timetravel.trap,Tomas Eeks,Trap Designer,"If he fits, he sits"
+time,235,connection.timetravel.ship,inventory.connection.timetravel.ship,Ol' Bailey Jack,Minister of Oceanic Oddities,Makes cocktails served in shoes
+hero,199,connection.superhero.super,inventory.connection.superhero.super,Lois Boulevard,Scoop Catcher,Fills an entire notebook in one day
+hero,200,connection.superhero.honey,inventory.connection.superhero.honey,Blue Jean,Cobra Instigator,Rips the sleeves off all his shirts
+hero,201,connection.superhero.knight,inventory.connection.superhero.knight,Alfie Grayson,Bat Herder,Shepherd of the flock
+hero,202,connection.superhero.rope,inventory.connection.superhero.rope,Plain Jane,Influencer,Tying up loose ends
+hero,203,connection.superhero.pizza,inventory.connection.superhero.pizza,Splinteroni,Pizza Sommelier,Survived two black plagues
+hero,204,connection.superhero.bad,inventory.connection.superhero.bad,Flex Luther,Beefcake Architect,He's... real shiny
+hero,205,connection.superhero.neat,inventory.connection.superhero.neat,Mystic Mind,Therapist,Body and brains
+hero,206,connection.superhero.prank,inventory.connection.superhero.prank,Quinn Davidson,Comedian,Master of lolz
+hero,207,connection.superhero.jonah,inventory.connection.superhero.jonah,J. Jonah Hillson,Bee Keeper,Loves hornets
+hero,208,connection.superhero.hair,inventory.connection.superhero.hair,Dredder,Super Stylist,Turtle wax and ooze are his secret products
+cartoon,33,connection.cartoon.ankle,inventory.connection.cartoon.ankle,Tom E. Gherkin,Nibble Specialist,Experienced escape artist
+cartoon,34,connection.cartoon.babar,inventory.connection.cartoon.babar,Goliamammoth,Lead Tusk Trimmer,Remaining completely still for a long time
+cartoon,35,connection.cartoon.rocky,inventory.connection.cartoon.rocky,Santa's Spunky Helper,Devoted Doggo,Barking when no one is at the door
+cartoon,36,connection.cartoon.beast,inventory.connection.cartoon.beast,Megatwilite,Equine Engineer,Changing a horseshoe in 2 seconds flat
+cartoon,37,connection.cartoon.bus,inventory.connection.cartoon.bus,Ms. Throzzle,Planetary Bus Pilot,Never needs permission slips
+cartoon,38,connection.cartoon.narf,inventory.connection.cartoon.narf,Major Narf,Planetary Protector,Transforming things into shrubbery
+cartoon,39,connection.cartoon.tick,inventory.connection.cartoon.tick,Betelgeuse Bleu,Big Blue Bio-exorcist,Ridding the land of the living and crime
+cartoon,40,connection.cartoon.teddy,inventory.connection.cartoon.teddy,Ted McCloud,Feather Coiffeur,Always looks dapper
+cartoon,41,connection.cartoon.power,inventory.connection.cartoon.power,The Red Rodent,Protector of Sewers,Squeezes into tight spaces
+fusfood,254,connection.fusfood.donut,inventory.connection.fusfood.donut,Chef Duncan Eclair,Patisserie Papa,Watching cooking videos online
+fusfood,255,connection.fusfood.dodo,inventory.connection.fusfood.dodo,Chef Gus Pollos,Business Relations,“Discourages” the competition
+fusfood,256,connection.fusfood.chips,inventory.connection.fusfood.chips,Chef Bucket Head,Flavor Savior,Accidentally creating new flavors
+fusfood,257,connection.fusfood.lemon,inventory.connection.fusfood.lemon,Chef Jeff Goldgoon,Skeptical Saucier,"Lemons, uh, find a way"
+fusfood,258,connection.fusfood.hotdogs,inventory.connection.fusfood.hotdogs,Chef Nick Gromcraft,Fetching Fryer,"Is a good boy, yes he is"
+fusfood,259,connection.fusfood.chocolate,inventory.connection.fusfood.chocolate,Chef Willy Dizzy,Advertising Aficionado,Tricks customers into ordering
+fusfood,260,connection.fusfood.salad,inventory.connection.fusfood.salad,Chef Meat Girl,Salad Sorter,Counts every leaf of lettuce 
+fusfood,261,connection.fusfood.pizza,inventory.connection.fusfood.pizza,Chef Barfa the Hutt,Topping Turner,Adjusts the placement of pepperoni
+fusfood,262,connection.fusfood.burger,inventory.connection.fusfood.burger,Chef Hondahead,Champion of Taste,Eats most of the orders

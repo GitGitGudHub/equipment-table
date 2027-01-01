@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connections tracker · AdVenture Capitalist</title>
+<meta name="description" content="Track your AdVenture Capitalist Connections cards: copies per card, silver, gold and platinum page tiers, milestone rewards and surplus Mega Bucks. Import from your PC save.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  :root {
+    --t-none: var(--line); --t-silver: #9aa3ae; --t-gold: #d4a017; --t-platinum: #3fb6c9;
+    --owned: #2e9e5b;
+  }
+  .page { max-width: 1280px; }
+  button, input, select, textarea {
+    font: inherit; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  /* Progress summary */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .label { color: var(--muted); font-size: .9rem; }
+  .stat .pct { font-size: 2.2rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat .count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--owned); transition: width .2s; }
+  .stat.plat .bar span { background: var(--t-platinum); }
+  .breakdown { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; padding: 0; list-style: none;
+               color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .breakdown b { color: var(--fg); font-weight: 600; }
+
+  /* Rules box */
+  details.rules { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+                  padding: 10px 16px; margin: 0 0 14px; font-size: .92rem; }
+  details.rules summary { cursor: pointer; color: var(--accent); }
+  details.rules ul { margin: 6px 0; padding-left: 20px; }
+  details.rules li { margin: 3px 0; }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 8px; }
+  .controls label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+  .controls input[type=search] { min-width: 240px; }
+  #status { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+  h2 .n { color: var(--muted); font-weight: 400; font-size: .95rem; }
+
+  /* Pages */
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 14px; }
+  @media (max-width: 620px) { .pages { grid-template-columns: 1fr; } }
+  .cpage { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--tc, var(--line));
+           border-radius: 10px; padding: 10px 12px 12px; }
+  .cpage.t1 { --tc: var(--t-silver); } .cpage.t2 { --tc: var(--t-gold); } .cpage.t3 { --tc: var(--t-platinum); }
+  .cpage-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+  .cpage-title { flex: 1; min-width: 0; }
+  .cpage-title h3 { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+  .cpage-title .meta { color: var(--muted); font-size: .8rem; }
+  .tier-badge { flex: none; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+                padding: 2px 8px; border-radius: 999px; border: 1px solid var(--tc, var(--line));
+                color: var(--tc, var(--muted)); }
+  .cpage:not(.t1):not(.t2):not(.t3) .tier-badge { color: var(--muted); }
+  .cpage-head button { font-size: .78rem; padding: 3px 8px; flex: none; }
+
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; font-size: .78rem; }
+  .tiers > div { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: var(--muted); line-height: 1.3; }
+  .tiers b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+  .tiers .s b { color: var(--t-silver); } .tiers .g b { color: var(--t-gold); } .tiers .p b { color: var(--t-platinum); }
+  .tiers > div.done { border-color: currentColor; color: var(--fg); }
+  .tiers .s.done { border-color: var(--t-silver); } .tiers .g.done { border-color: var(--t-gold); }
+  .tiers .p.done { border-color: var(--t-platinum); }
+  .tiers .need { display: block; font-variant-numeric: tabular-nums; }
+
+  .miles { margin: 0 0 10px; }
+  .miles .mbar { position: relative; height: 10px; border-radius: 5px; background: var(--line); overflow: visible; margin: 8px 0 4px; }
+  .miles .mbar > span { display: block; height: 100%; border-radius: 5px; background: var(--owned); }
+  .miles .mbar i { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--muted); }
+  .miles .mlist { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: .74rem; }
+  .mile { all: unset; box-sizing: border-box; cursor: pointer; border: 1px solid var(--line); border-radius: 6px;
+          padding: 3px 5px; color: var(--muted); line-height: 1.25; }
+  .mile:hover { border-color: var(--accent); }
+  .mile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mile b { display: block; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .mile .st { display: block; font-weight: 600; }
+  .mile.ready { border-color: var(--owned); } .mile.ready .st { color: var(--owned); }
+  .mile.claimed { opacity: .65; } .mile.claimed .st::before { content: "✔ "; }
+  .miles .mtext { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .surplus { font-size: .8rem; color: var(--muted); margin: -4px 0 8px; }
+  .surplus b { color: var(--fg); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  .card-c { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
+            border: 2px dashed var(--line); border-radius: 8px; padding: 5px 4px 6px; text-align: center; }
+  .card-c img { width: 64px; height: 64px; filter: grayscale(1); opacity: .4; }
+  .card-c .name { font-size: .78rem; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+  .card-c .job { font-size: .68rem; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+  .card-c .tier { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--tc); min-height: 1em; }
+  .card-c.c1 { --tc: var(--t-silver); } .card-c.c2 { --tc: var(--t-gold); } .card-c.c3 { --tc: var(--t-platinum); }
+  .card-c.c1, .card-c.c2, .card-c.c3 { border: 2px solid var(--tc); background: color-mix(in srgb, var(--tc) 9%, transparent); }
+  .card-c.c1 img, .card-c.c2 img, .card-c.c3 img { filter: none; opacity: 1; }
+  .card-c.c1 .name, .card-c.c2 .name, .card-c.c3 .name { color: var(--fg); }
+  .qty { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
+  .qty button { padding: 0 6px; font-size: .85rem; line-height: 1.4; }
+  .qty input { width: 3em; min-width: 0; padding: 1px 3px; text-align: center; font-size: .85rem; -moz-appearance: textfield; }
+  .qty input::-webkit-inner-spin-button, .qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .empty { color: var(--muted); padding: 12px 0; }
+
+  details.backup { margin-top: 40px; color: var(--muted); }
+  details.backup summary { cursor: pointer; }
+  details.backup textarea { width: 100%; min-height: 80px; font: 12px/1.4 ui-monospace, monospace; margin: 8px 0; }
+  details.backup .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .danger { color: #c0392b; }
+  .credits { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .credits p { margin: 0 0 6px; }
+  noscript p { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../">AdCap</a></li>
+      <li aria-current="page">Connections</li>
+    </ol>
+  </nav>
+
+  <header>
+    <h1>Connections tracker</h1>
+    <p class="lead">Enter how many copies of each Connections card you have, or import them from your PC save with the save button at the top right, and see each page's silver, gold and platinum tier, its milestone rewards and your surplus copies. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
+  </header>
+
+  <noscript><p>This page needs JavaScript.</p></noscript>
+
+  <section class="summary" aria-label="Connections progress">
+    <div class="stat">
+      <div class="label">Cards collected (1+ copy)</div>
+      <div class="pct" id="pct-owned">–</div>
+      <div class="count" id="cnt-owned"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-owned"></span></div>
+    </div>
+    <div class="stat plat">
+      <div class="label">Cards at platinum (10+ copies)</div>
+      <div class="pct" id="pct-plat">–</div>
+      <div class="count" id="cnt-plat"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-plat"></span></div>
+    </div>
+    <div class="stat">
+      <div class="label">Milestone progress, all pages</div>
+      <div class="pct" id="pct-miles">–</div>
+      <div class="count" id="cnt-miles"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-miles"></span></div>
+    </div>
+  </section>
+  <ul class="breakdown" id="breakdown" aria-label="Pages by tier"></ul>
+
+  <details class="rules">
+    <summary>How tiers, milestones and surplus work</summary>
+    <ul>
+      <li><strong>Card tier</strong> by copies: silver at 1, gold at 3, platinum at 10.</li>
+      <li><strong>Page tier</strong>: a page reaches silver when <em>every</em> card on it has at least 1 copy, gold when every card has 3, platinum when every card has 10.</li>
+      <li><strong>Page rewards</strong> only work on that page's own planet or event: silver gives Flex Credit boost +2, gold also gives ×6 speed, platinum also gives +2,500% profit (in the same pool as profit gear). The <a href="../optimizer/">gear optimizer</a> reads the tier of the board you pick from this page.</li>
+      <li><strong>Milestones</strong>: page progress = copies counted up to 10 per card ÷ (10 × cards on the page). Rewards at 25%, 50%, 75% and 100%; you claim them in the game. Click a milestone here to mark it as claimed.</li>
+      <li><strong>Surplus</strong>: copies past 10 can be exchanged in the game for <span id="ex-rate">5 Mega Bucks each</span>.</li>
+    </ul>
+  </details>
+
+  <div class="controls" role="search">
+    <label>Search
+      <input type="search" id="q" placeholder="Card, job or page name…" autocomplete="off">
+    </label>
+    <label>Show cards
+      <select id="f-show">
+        <option value="">All</option>
+        <option value="missing">Not collected</option>
+        <option value="owned">Collected</option>
+        <option value="below-plat">Below platinum</option>
+        <option value="plat">Platinum</option>
+        <option value="surplus">With surplus</option>
+      </select>
+    </label>
+    <label>Pages
+      <select id="f-kind">
+        <option value="">Planets and events</option>
+        <option value="planet">Planets</option>
+        <option value="event">Events</option>
+      </select>
+    </label>
+    <label>Sort pages
+      <select id="f-sort">
+        <option value="game">Game order</option>
+        <option value="name">By name</option>
+        <option value="progress">By progress</option>
+      </select>
+    </label>
+  </div>
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+
+  <main>
+    <h2 id="h-pages">Pages <span class="n" id="n-pages"></span></h2>
+    <div class="pages" id="pages"></div>
+  </main>
+
+  <details class="backup">
+    <summary>Backup, restore &amp; reset</summary>
+    <p>Cookies can be cleared by your browser. Copy this code somewhere safe to restore your progress later or move it to another device.</p>
+    <textarea id="backup" spellcheck="false" aria-label="Backup code"></textarea>
+    <div class="row">
+      <button type="button" id="b-copy">Copy code</button>
+      <button type="button" id="b-load">Restore from code</button>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" id="b-reset" class="danger">Reset all progress</button>
+    </div>
+  </details>
+  <footer class="credits">
+    <p>AdVenture Capitalist and all of its artwork, including the Connections card portraits shown on this page, are the property of <a href="https://hyperhippo.com/" rel="noopener">Hyper Hippo Entertainment</a>. The portraits, names and texts are taken from the game files and used here for reference only.</p>
+    <p>This is an unofficial fan-made tool, not affiliated with or endorsed by Hyper Hippo Entertainment.</p>
+  </footer>
+</div>
+
+<script src="../../assets/adcap-save.js" data-version="live"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const byName = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
+const TIER_NAMES = ["", "Silver", "Gold", "Platinum"];
+
+// ---- Saved progress -------------------------------------------------------
+// Cookies "adcap_connections_0", "_1", … (Path=/AdCap/, so the gear optimizer can
+// read them too). Value: "1" (format version), then 7-char entries: a 5-char
+// base-36 FNV hash of an id + 2 base-36 chars. For a card the 2 chars are its copy
+// count (1..999; cards with 0 copies are left out). For a milestone ("cppr.earth25")
+// they are "00" and mean "claimed". Unknown hashes are kept as-is.
+const COOKIE = "adcap_connections_", LIMIT = AdCapSave.LIMIT;
+const hashKey = AdCapSave.hashKey;
+let T = {silver: 1, gold: 3, platinum: 10}, EX = {amount: 5, reward_name: "Mega Bucks"};
+let pages = [], cards = [], byKey = new Map();     // byKey: hash -> card or milestone
+let copies = new Map(), claimed = new Set(), unknown = [];
+
+function encode() {
+  let s = "1";
+  for (const [id, n] of copies) s += hashKey(id) + n.toString(36).padStart(2, "0");
+  for (const id of claimed) s += hashKey(id) + "00";
+  return s + unknown.join("");
+}
+function decode(s) {
+  copies = new Map(); claimed = new Set(); unknown = [];
+  s = (s || "").trim();
+  if (!s) return true;
+  if (s[0] !== "1" || (s.length - 1) % 7 || /[^0-9a-z]/.test(s)) return false;
+  for (let i = 1; i < s.length; i += 7) {
+    const key = s.slice(i, i + 5), n = parseInt(s.slice(i + 5, i + 7), 36), x = byKey.get(key);
+    if (x && x.kind === "card" && n > 0) copies.set(x.id, Math.min(n, LIMIT));
+    else if (x && x.kind === "mile" && n === 0) claimed.add(x.id);
+    else unknown.push(s.slice(i, i + 7));
+  }
+  return true;
+}
+function save() {
+  const s = encode();
+  AdCapSave.writeCookie(COOKIE, s);
+  $("backup").value = s;
+  AdCapSave.changed();
+}
+function load() {
+  if (!decode(AdCapSave.readCookie(COOKIE))) { console.warn("Ignoring unreadable connections cookie"); decode(""); }
+}
+
+// ---- Data -----------------------------------------------------------------
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.length > 1 || r[0] !== "");
+}
+async function loadData() {
+  const [csvRes, pgRes] = await Promise.all([fetch("connections.csv"), fetch("pages.json")]);
+  if (!csvRes.ok) throw new Error(`connections.csv: HTTP ${csvRes.status}`);
+  if (!pgRes.ok) throw new Error(`pages.json: HTTP ${pgRes.status}`);
+  const info = await pgRes.json();
+  T = info.thresholds; EX = info.exchange;
+  const byPage = new Map();
+  pages = info.pages.map((p, i) => {
+    const pg = {...p, idx: i, cards: []};
+    byPage.set(p.id, pg);
+    for (const m of p.milestones) { m.kind = "mile"; register(m.id, m); }
+    return pg;
+  });
+  const [head, ...rows] = parseCSV(await csvRes.text());
+  const col = Object.fromEntries(head.map((h, i) => [h, i]));
+  for (const r of rows) {
+    const c = {kind: "card", id: r[col.id], inv: r[col.inventory_id], name: r[col.name],
+               job: r[col.job_title], skill: r[col.skill], page: byPage.get(r[col.page])};
+    if (!c.page) continue;
+    register(c.id, c);
+    c.page.cards.push(c); cards.push(c);
+  }
+}
+function register(id, x) {
+  const key = hashKey(id);
+  if (byKey.has(key)) console.error(`Hash collision: ${id} / ${byKey.get(key).id}`);
+  byKey.set(key, x);
+}
+
+// ---- Rules (Scaffold.Collectables.CollectablePageModel) -------------------
+const qty = c => copies.get(c.id) || 0;
+const cardTier = c => { const n = qty(c); return n >= T.platinum ? 3 : n >= T.gold ? 2 : n >= T.silver ? 1 : 0; };
+const pageTier = p => Math.min(...p.cards.map(cardTier));
+const capped = p => p.cards.reduce((s, c) => s + Math.min(qty(c), T.platinum), 0);
+const pageProgress = p => Math.floor(100 * capped(p) / (T.platinum * p.cards.length));
+const surplus = c => Math.max(0, qty(c) - T.platinum);
+const fmt = n => n.toLocaleString("en-US");
+
+// ---- Rendering ------------------------------------------------------------
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+function buildCard(c) {
+  const input = el("input", {type: "number", min: 0, max: LIMIT, inputMode: "numeric",
+                             ariaLabel: `Copies of ${c.name}`});
+  input.addEventListener("change", () => {
+    const v = parseInt(input.value, 10);
+    setQty(c, Number.isFinite(v) ? v : qty(c));
+    input.value = qty(c);
+  });
+  const minus = el("button", {type: "button", textContent: "−", ariaLabel: `One copy less of ${c.name}`});
+  const plus = el("button", {type: "button", textContent: "+", ariaLabel: `One copy more of ${c.name}`});
+  minus.addEventListener("click", () => setQty(c, qty(c) - 1));
+  plus.addEventListener("click", () => setQty(c, qty(c) + 1));
+  c.input = input;
+  c.tierEl = el("span", {className: "tier"});
+  c.el = el("div", {className: "card-c", title: `${c.name}, ${c.job}\n“${c.skill}”`},
+    el("img", {src: `icons/${c.id}.webp`, alt: "", loading: "lazy", width: 64, height: 64}),
+    el("span", {className: "name", textContent: c.name}),
+    el("span", {className: "job", textContent: c.job}),
+    c.tierEl,
+    el("div", {className: "qty"}, minus, input, plus));
+  return c.el;
+}
+
+function buildPage(p) {
+  const allBtn = el("button", {type: "button"});
+  allBtn.addEventListener("click", () => {
+    // Step every card up to the next page tier (or clear the page once at platinum).
+    const t = pageTier(p), target = [T.silver, T.gold, T.platinum, 0][t];
+    for (const c of p.cards) if (target === 0 || qty(c) < target) setQty(c, target, false);
+    refresh(); save();
+  });
+  p.allBtn = allBtn;
+  p.badge = el("span", {className: "tier-badge"});
+  p.meta = el("div", {className: "meta"});
+  const tierBox = (cls, label, text) => {
+    const need = el("span", {className: "need"});
+    const box = el("div", {className: cls}, el("b", {textContent: label}), text, need);
+    box.need = need; return box;
+  };
+  p.tierBoxes = [
+    tierBox("s", "Silver · all 1+", `Flex Credit boost +${p.silver}`),
+    tierBox("g", "Gold · all 3+", `×${p.gold + 1} speed`),
+    tierBox("p", "Platinum · all 10+", `+${fmt(p.platinum * 100)}% profit`),
+  ];
+  p.mfill = el("span");
+  const ticks = p.milestones.filter(m => m.percent < 100).map(m => { const i = el("i"); i.style.left = m.percent + "%"; return i; });
+  p.mtext = el("span", {className: "mtext"});
+  for (const m of p.milestones) {
+    m.btn = el("button", {type: "button", className: "mile"});
+    m.st = el("span", {className: "st"});
+    m.btn.append(el("b", {textContent: `${m.percent}%`}), `${m.amount > 1 ? fmt(m.amount) + " " : ""}${m.reward_name}`, m.st);
+    m.btn.addEventListener("click", () => {
+      if (claimed.has(m.id)) claimed.delete(m.id); else claimed.add(m.id);
+      paintPage(p); paintTotals(); save();
+    });
+  }
+  p.surplusEl = el("p", {className: "surplus"});
+  p.el = el("article", {className: "cpage", ariaLabel: p.name},
+    el("div", {className: "cpage-head"},
+      el("div", {className: "cpage-title"}, el("h3", {textContent: p.name}), p.meta),
+      p.badge, allBtn),
+    el("div", {className: "tiers"}, ...p.tierBoxes),
+    el("div", {className: "miles"}, p.mtext,
+      el("div", {className: "mbar", ariaHidden: "true"}, p.mfill, ...ticks),
+      el("div", {className: "mlist"}, ...p.milestones.map(m => m.btn))),
+    p.surplusEl,
+    el("div", {className: "grid"}, ...p.cards.map(buildCard)));
+}
+
+function paintCard(c) {
+  const t = cardTier(c), n = qty(c);
+  c.el.className = `card-c c${t}`;
+  c.tierEl.textContent = TIER_NAMES[t] + (surplus(c) ? ` +${surplus(c)}` : "");
+  if (document.activeElement !== c.input) c.input.value = n;
+}
+function paintPage(p) {
+  const t = pageTier(p), n = p.cards.length, prog = pageProgress(p);
+  p.el.className = `cpage t${t}`;
+  p.badge.textContent = t ? TIER_NAMES[t] : "No tier";
+  const own = p.cards.filter(c => qty(c) > 0).length;
+  p.meta.textContent = `${p.kind === "planet" ? "Planet" : "Event"} · ${own}/${n} cards collected`;
+  const thr = [T.silver, T.gold, T.platinum];
+  p.tierBoxes.forEach((box, i) => {
+    const short = p.cards.filter(c => qty(c) < thr[i]), missing = short.reduce((s, c) => s + thr[i] - qty(c), 0);
+    box.classList.toggle("done", !short.length);
+    box.need.textContent = short.length ? `${short.length} card${short.length === 1 ? "" : "s"} short, ${fmt(missing)} cop${missing === 1 ? "y" : "ies"}` : "✔ reached";
+  });
+  p.mfill.style.width = prog + "%";
+  p.mtext.textContent = `Milestones: ${prog}% (${capped(p)} of ${T.platinum * n} copies counted)`;
+  for (const m of p.milestones) {
+    const isClaimed = claimed.has(m.id), reached = prog >= m.percent;
+    m.btn.className = "mile" + (isClaimed ? " claimed" : reached ? " ready" : "");
+    m.st.textContent = isClaimed ? "claimed" : reached ? "ready to claim" : "not reached";
+    m.btn.setAttribute("aria-pressed", isClaimed);
+    m.btn.title = `${m.percent}% milestone: ${m.amount} × ${m.reward_name}. Click to mark as ${isClaimed ? "not claimed" : "claimed"}.`;
+  }
+  const extra = p.cards.reduce((s, c) => s + surplus(c), 0);
+  p.surplusEl.hidden = !extra;
+  p.surplusEl.replaceChildren("Surplus: ", el("b", {textContent: `${fmt(extra)} cop${extra === 1 ? "y" : "ies"}`}),
+    ` past platinum = ${fmt(extra * EX.amount)} ${EX.reward_name} if exchanged`);
+  p.allBtn.textContent = t < 3 ? `All to ${TIER_NAMES[t + 1].toLowerCase()}` : "Clear page";
+  p.allBtn.setAttribute("aria-label", t < 3 ? `Set every card on ${p.name} to at least ${TIER_NAMES[t + 1]}` : `Clear every card on ${p.name}`);
+}
+function paintTotals() {
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace(/\.0$/, "") + "%" : "–";
+  const n = cards.length, own = cards.filter(c => qty(c) > 0).length, plat = cards.filter(c => cardTier(c) === 3).length;
+  const cap = pages.reduce((s, p) => s + capped(p), 0), capMax = n * T.platinum;
+  $("pct-owned").textContent = pct(own, n); $("cnt-owned").textContent = `${own} of ${n} cards`;
+  $("pct-plat").textContent = pct(plat, n); $("cnt-plat").textContent = `${plat} of ${n} cards`;
+  $("pct-miles").textContent = pct(cap, capMax); $("cnt-miles").textContent = `${fmt(cap)} of ${fmt(capMax)} copies counted`;
+  $("bar-owned").style.width = pct(own, n); $("bar-plat").style.width = pct(plat, n); $("bar-miles").style.width = pct(cap, capMax);
+  const atLeast = t => pages.filter(p => pageTier(p) >= t).length;
+  const ready = pages.reduce((s, p) => s + p.milestones.filter(m => !claimed.has(m.id) && pageProgress(p) >= m.percent).length, 0);
+  const extra = cards.reduce((s, c) => s + surplus(c), 0);
+  const li = (label, val, rest = "") => el("li", {}, label, el("b", {textContent: val}), rest);
+  $("breakdown").replaceChildren(
+    li("Pages at silver or better: ", `${atLeast(1)}/${pages.length}`),
+    li("gold or better: ", `${atLeast(2)}/${pages.length}`),
+    li("platinum: ", `${atLeast(3)}/${pages.length}`),
+    li("Milestones ready to claim: ", String(ready)),
+    li("Surplus: ", fmt(extra), ` copies = ${fmt(extra * EX.amount)} ${EX.reward_name}`));
+}
+
+function setQty(c, n, commit = true) {
+  n = Math.min(Math.max(Math.round(n) || 0, 0), LIMIT);
+  if (n > 0) copies.set(c.id, n); else copies.delete(c.id);
+  if (commit) { paintCard(c); paintPage(c.page); paintTotals(); save(); }
+}
+function refresh() {
+  cards.forEach(paintCard); pages.forEach(paintPage); paintTotals(); applyFilters();
+}
+
+// ---- Filtering & sorting --------------------------------------------------
+function matches(c, show) {
+  switch (show) {
+    case "missing": return qty(c) === 0;
+    case "owned": return qty(c) > 0;
+    case "below-plat": return cardTier(c) < 3;
+    case "plat": return cardTier(c) === 3;
+    case "surplus": return surplus(c) > 0;
+    default: return true;
+  }
+}
+function applyFilters() {
+  const q = $("q").value.trim().toLowerCase(), show = $("f-show").value, kind = $("f-kind").value;
+  let shownCards = 0, shownPages = 0;
+  for (const p of pages) {
+    const pageHit = !q || p.name.toLowerCase().includes(q);
+    let any = false;
+    for (const c of p.cards) {
+      const vis = (!kind || p.kind === kind) && matches(c, show) &&
+        (pageHit || c.name.toLowerCase().includes(q) || c.job.toLowerCase().includes(q));
+      c.el.hidden = !vis; if (vis) { any = true; shownCards++; }
+    }
+    p.el.hidden = !any; if (any) shownPages++;
+  }
+  $("n-pages").textContent = `(${shownPages} of ${pages.length})`;
+  $("pages-empty").hidden = shownPages > 0;
+  $("status").textContent = shownCards === cards.length ? `${cards.length} cards on ${pages.length} pages`
+    : `Showing ${shownCards} of ${cards.length} cards`;
+}
+function sortPages() {
+  const how = $("f-sort").value;
+  const cmp = {
+    game: (a, b) => a.idx - b.idx,
+    name: (a, b) => byName(a.name, b.name),
+    progress: (a, b) => pageTier(b) - pageTier(a) || capped(b) / b.cards.length - capped(a) / a.cards.length || a.idx - b.idx,
+  }[how];
+  $("pages").replaceChildren(...[...pages].sort(cmp).map(p => p.el), $("pages-empty"));
+}
+
+// ---- Import from the game's save --------------------------------------------
+// The Save button at the top right (../../assets/adcap-save.js) writes this page's
+// cookie; re-read it when that happens.
+AdCapSave.onImport(() => { load(); refresh(); sortPages(); });
+
+// ---- Boot -----------------------------------------------------------------
+async function init() {
+  await loadData();
+  load();
+  $("ex-rate").textContent = `${EX.amount} ${EX.reward_name} each`;
+  pages.forEach(buildPage);
+  $("pages").append(el("p", {id: "pages-empty", className: "empty", textContent: "No cards match."}));
+  sortPages();
+  refresh();
+  save();                                           // refreshes the cookie's expiry on every visit
+}
+
+$("q").addEventListener("input", applyFilters);
+$("f-show").addEventListener("change", applyFilters);
+$("f-kind").addEventListener("change", applyFilters);
+$("f-sort").addEventListener("change", sortPages);
+$("b-copy").addEventListener("click", async () => {
+  $("backup").value = encode(); $("backup").select();
+  try { await navigator.clipboard.writeText(encode()); $("b-copy").textContent = "Copied ✓"; }
+  catch { document.execCommand("copy"); }
+  setTimeout(() => $("b-copy").textContent = "Copy code", 1500);
+});
+$("b-load").addEventListener("click", () => {
+  const before = encode();
+  if (!decode($("backup").value)) { decode(before); alert("That doesn't look like a backup code from this page."); return; }
+  refresh(); sortPages(); save();
+});
+$("b-reset").addEventListener("click", () => {
+  if (!confirm("Forget every card count and claimed milestone on this device?")) return;
+  copies.clear(); claimed.clear(); unknown = []; refresh(); sortPages(); save();
+});
+
+init().catch(err => {
+  $("status").textContent = `Could not load the card data (${err.message}). If you opened this file from disk, serve the site over HTTP instead (e.g. python3 -m http.server).`;
+});
+</script>
+</body>
+</html>

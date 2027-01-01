@@ -1,0 +1,24 @@
+<p>The legacy game keeps its save in Unity's "PlayerPrefs": a small file called <code>prefs</code> on Linux and Steam Deck, and the registry on Windows. You pick that file (or a registry export) with <strong>Import save file</strong>. <strong>The file is read right here in your browser and never uploaded anywhere.</strong></p>
+<p class="note">Close AdVenture Capitalist first: the game writes the latest progress when it exits.</p>
+
+<h3>Linux and Steam Deck</h3>
+<p>The legacy version runs natively on Linux, so its save is a file called <code>prefs</code> in <code>~/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code> (Flatpak Steam: <code>~/.var/app/com.valvesoftware.Steam/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code>). On Steam Deck, switch to <strong>Desktop Mode</strong> first.</p>
+<p><strong>Easiest: let a terminal find it.</strong> Open a terminal (Konsole on Steam Deck), paste this and press <kbd>Enter</kbd>. It copies the save to your Downloads folder:</p>
+<pre>cp "$(find ~ -path '*/unity3d/Hyper Hippo Productions Ltd_/AdCap!/prefs' -printf '%T@ %p\n' 2&gt;/dev/null | sort -n | tail -1 | cut -d' ' -f2-)" ~/Downloads/adcap-legacy-prefs.xml</pre>
+<p>Then click <strong>Import save file</strong> and choose <code>adcap-legacy-prefs.xml</code> in <strong>Downloads</strong>. Or pick the <code>prefs</code> file directly: in the file picker press <kbd>Ctrl</kbd>+<kbd>L</kbd>, paste the folder path above and choose <code>prefs</code>. Folders starting with a dot are hidden; <kbd>Ctrl</kbd>+<kbd>H</kbd> shows them in most file pickers.</p>
+<p class="note">Forced the game to run through Proton? Then the save is in the registry file <code>steamapps/compatdata/346900/pfx/user.reg</code> instead; import that.</p>
+
+<h3>Windows (Steam)</h3>
+<ol>
+  <li>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>cmd</code> and press <kbd>Enter</kbd>.</li>
+  <li>Paste this line and press <kbd>Enter</kbd>:
+    <pre>reg export "HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!" "%USERPROFILE%\Downloads\adcap-save.reg" /y</pre>
+    It should answer <em>The operation completed successfully.</em></li>
+  <li>Click <strong>Import save file</strong> and choose <code>adcap-save.reg</code> in your <strong>Downloads</strong> folder.</li>
+</ol>
+<p class="note">The current and the legacy game share this registry key; if you've played both, the export holds both saves and only the legacy one is read here.</p>
+
+<h3>Mac</h3>
+<p class="note">Not supported yet: the Mac save format hasn't been checked. Tick items off by hand in the collection tracker instead.</p>
+
+<p class="note">Importing replaces what the legacy collection tracker holds in this browser with what your save says. Copy its backup code (bottom of the tracker page) first if you want to keep your own marks.</p>

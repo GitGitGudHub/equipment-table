@@ -1,0 +1,1015 @@
+{
+ "thresholds": {
+  "locked": 0,
+  "silver": 1,
+  "gold": 3,
+  "platinum": 10
+ },
+ "exchange": {
+  "reward": "currency.secondary",
+  "amount": 5,
+  "reward_name": "Mega Bucks"
+ },
+ "pages": [
+  {
+   "id": "earth",
+   "name": "Earth",
+   "balance": "balance.earth",
+   "order": -4,
+   "kind": "planet",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.earth25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.earth50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.earth75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.earth100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 25,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "moon",
+   "name": "The Moon",
+   "balance": "balance.moon",
+   "order": -3,
+   "kind": "planet",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.moon25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.moon50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.moon75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.moon100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 25,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "mars",
+   "name": "Mars",
+   "balance": "balance.mars",
+   "order": -2,
+   "kind": "planet",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.mars25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.mars50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.mars75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.mars100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 25,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "vacationisland",
+   "name": "More Seasons Resort",
+   "balance": "balance.vacationisland",
+   "order": -1,
+   "kind": "planet",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.vacationisland25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.vacationisland50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.vacationisland75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.vacationisland100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 25,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "themepark",
+   "name": "1% Land",
+   "balance": "balance.themepark",
+   "order": 1,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.themepark25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.themepark50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.themepark75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.themepark100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "holiday",
+   "name": "A Capitalist Carol",
+   "balance": "balance.holiday",
+   "order": 2,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.holiday25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.holiday50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.holiday75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.holiday100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "halloweenblockparty",
+   "name": "A Nightmare on Easy Street",
+   "balance": "balance.halloweenblockparty",
+   "order": 3,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.halloweenblockparty25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.halloweenblockparty50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.halloweenblockparty75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.halloweenblockparty100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "blackfriday",
+   "name": "Black & Blue Friday",
+   "balance": "balance.blackfriday",
+   "order": 4,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.blackfriday25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.blackfriday50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.blackfriday75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.blackfriday100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "allstar",
+   "name": "Capitalist Cakeday",
+   "balance": "balance.allstar",
+   "order": 5,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.allstar25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.allstar50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.allstar75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.allstar100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "medieval",
+   "name": "Cashalot!",
+   "balance": "balance.medieval",
+   "order": 6,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.medieval25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.medieval50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.medieval75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.medieval100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "valentines",
+   "name": "For the Love of Money",
+   "balance": "balance.valentines",
+   "order": 7,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.valentines25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.valentines50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.valentines75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.valentines100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "name": "Cashella",
+   "balance": "balance.music",
+   "order": 8,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.music25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.music50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.music75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.music100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "halloween",
+   "name": "Gates of Heck",
+   "balance": "balance.halloween",
+   "order": 9,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.halloween25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.halloween50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.halloween75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.halloween100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "arcade",
+   "name": "Insert Coins to Continue",
+   "balance": "balance.arcade",
+   "order": 10,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.arcade25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.arcade50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.arcade75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.arcade100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "space",
+   "name": "Live Rich and Profit",
+   "balance": "balance.space",
+   "order": 11,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.space25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.space50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.space75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.space100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "sports",
+   "name": "Live Your Profits!",
+   "balance": "balance.sports",
+   "order": 12,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.sports25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.sports50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.sports75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.sports100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "easter",
+   "name": "Making it Rain",
+   "balance": "balance.easter",
+   "order": 13,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.easter25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.easter50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.easter75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.easter100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "xmas",
+   "name": "Merry Merger",
+   "balance": "balance.xmas",
+   "order": 14,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.xmas25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.xmas50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.xmas75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.xmas100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "newyears",
+   "name": "New You Resolutions",
+   "balance": "balance.newyears",
+   "order": 15,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.newyears25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.newyears50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.newyears75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.newyears100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "profitabowl",
+   "name": "Profit-A-Bowl",
+   "balance": "balance.profitabowl",
+   "order": 16,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.profitabowl25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.profitabowl50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.profitabowl75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.profitabowl100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "thanksgiving",
+   "name": "Thanks-Gizmo",
+   "balance": "balance.thanksgiving",
+   "order": 17,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.thanksgiving25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.thanksgiving50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.thanksgiving75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.thanksgiving100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "name": "The Excellent AdVenture",
+   "balance": "balance.time",
+   "order": 18,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.timetravel25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.timetravel50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.timetravel75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.timetravel100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "hero",
+   "name": "The Root of All Evil",
+   "balance": "balance.hero",
+   "order": 19,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.superhero25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.superhero50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.superhero75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.superhero100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "cartoon",
+   "name": "Saturday Morning Fever!",
+   "balance": "balance.cartoon",
+   "order": 20,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.cartoon25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.cartoon50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.cartoon75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.cartoon100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  },
+  {
+   "id": "fusfood",
+   "name": "Let Them Cook!",
+   "balance": "balance.fusfood",
+   "order": 21,
+   "kind": "event",
+   "silver": 2,
+   "gold": 5,
+   "platinum": 25,
+   "milestones": [
+    {
+     "id": "cppr.fusfood25",
+     "percent": 25,
+     "reward": "inventory.consumable.time.warp.express",
+     "amount": 1,
+     "reward_name": "Time Warp Express"
+    },
+    {
+     "id": "cppr.fusfood50",
+     "percent": 50,
+     "reward": "inventory.consumable.time.warp.1",
+     "amount": 1,
+     "reward_name": "1-Day Time Warp"
+    },
+    {
+     "id": "cppr.fusfood75",
+     "percent": 75,
+     "reward": "inventory.consumable.angel.claim",
+     "amount": 1,
+     "reward_name": "Angel Claims"
+    },
+    {
+     "id": "cppr.fusfood100",
+     "percent": 100,
+     "reward": "currency.premium",
+     "amount": 50,
+     "reward_name": "Gold"
+    }
+   ]
+  }
+ ]
+}

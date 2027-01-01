@@ -61,12 +61,13 @@
       <legend>Collection page</legend>
       <label>This board's collection page
         <select id="colTier">
+          <option value="auto">From my Connections tracker</option>
           <option value="0">Not at silver yet</option>
           <option value="1">Silver: Flex Credit boost +2</option>
           <option value="2">Gold: also ×6 speed</option>
           <option value="3">Platinum: also ×25 profit</option>
         </select>
-        <span class="hint">The card collection page for this planet or event (Collections screen). Its speed and profit rewards share pools with gear, so they make gear worth less, profit gear especially at platinum.</span>
+        <span class="hint">The card collection page for this planet or event (Collections screen). Its speed and profit rewards share pools with gear, so they make gear worth less, profit gear especially at platinum. <span id="colKnown"></span></span>
       </label>
     </fieldset>
 
@@ -150,6 +151,7 @@
   </footer>
 </div>
 <script>window.GEAR_OPT = {version: "live"};</script>
+<script src="../../assets/adcap-save.js" data-version="live"></script>
 <script src="../../assets/gear-optimizer.js"></script>
 </body>
 </html>

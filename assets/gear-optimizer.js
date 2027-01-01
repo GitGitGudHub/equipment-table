@@ -215,6 +215,38 @@ function readOwned() {
   return owned;
 }
 
+// ---- Connections tracker cookies (../connections/) -----------------------------
+// Same 7-char entries (hash + 2 base-36 chars): a card's copy count, or "00" for a
+// claimed milestone (ignored here). Page tier = the lowest card tier on the page
+// (CollectablePageModel: silver 1, gold 3, platinum 10 copies of every card).
+let connCards = [];              // {page, id, inv} from ../connections/connections.csv
+let colTiers = null;             // page id -> tier 0-3, null = tracker never used here
+function loadConnCards(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+  const head = lines.shift().split(",");
+  const P = head.indexOf("page"), I = head.indexOf("id"), V = head.indexOf("inventory_id");
+  // page, order, id and inventory_id come before any quoted field
+  connCards = lines.map(l => { const f = l.split(","); return {page: f[P], id: f[I], inv: f[V]}; });
+}
+function readColTiers() {
+  const s = AdCapSave.readCookie("adcap_connections_");
+  if (!s || s[0] !== "1" || (s.length - 1) % 7) return null;
+  const counts = new Map();
+  for (let i = 1; i < s.length; i += 7) counts.set(s.slice(i, i + 5), parseInt(s.slice(i + 5, i + 7), 36) || 0);
+  const tiers = new Map();
+  for (const c of connCards) {
+    const n = counts.get(hashKey(c.id)) || 0;
+    const t = n >= 10 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+    tiers.set(c.page, Math.min(tiers.has(c.page) ? tiers.get(c.page) : 3, t));
+  }
+  return tiers;
+}
+const TIER_WORD = ["no tier yet", "silver", "gold", "platinum"];
+function colTierFor(key) {       // tier from the tracker, or null if it doesn't know
+  if (!colTiers || !colTiers.has(key)) return null;
+  return colTiers.get(key);
+}
+
 // ---- Settings -----------------------------------------------------------------
 const num = (id, def) => { const v = parseFloat($(id)?.value); return Number.isFinite(v) ? v : def; };
 const val = id => $(id)?.value;
@@ -267,7 +299,10 @@ function readSettings() {
   // includes the ones below). CollectablePageModel: silver = ad boost +2, gold =
   // "speed" FromPercentIncremental(1/5) -> cycle divisor 1 + 5 + S (EQUIPMENT.md 7),
   // platinum = "output" FromPercentIncremental(25), the same pool as output gear.
-  s.colTier = LIVE ? Math.max(0, Math.min(3, parseInt(val("colTier"), 10) || 0)) : 0;
+  // "auto" follows the Connections tracker (no data or no page for this board = 0).
+  const ct = val("colTier");
+  s.colTier = !LIVE ? 0 : ct === "auto" ? colTierFor(ctx.key) || 0
+    : Math.max(0, Math.min(3, parseInt(ct, 10) || 0));
   s.colSpeed = s.colTier >= 2 ? 5 : 0;
   s.colProfit = s.colTier >= 3 ? 25 : 0;
   s.adE = 2 + (ctx.type === "planet" ? 2 * Math.max(0, Math.round(num("adUpgrades", 0))) : 0)
@@ -639,6 +674,13 @@ function syncVisibility(s) {
     else note = "No data for this board. Only pick a booster if yours has one.";
     $("boostKnown").textContent = note;
   }
+  if ($("colKnown")) {
+    let note;
+    if (!colTiers) note = "No cards in the Connections tracker yet, so “From my Connections” counts as no tier. Import your save (button at the top right) or enter your cards in the";
+    else if (!colTiers.has(s.ctx.key)) note = "This board has no Connections page, so “From my Connections” counts as no tier. Open the";
+    else note = `Your Connections: ${TIER_WORD[colTiers.get(s.ctx.key)]} on this board. Change cards in the`;
+    $("colKnown").replaceChildren(note + " ", el("a", {href: "../connections/", text: "Connections tracker"}), ".");
+  }
   $("levelRow").hidden = val("pool") !== "all";
   $("levelN").hidden = val("levelMode") !== "fixed";
   if ($("premiumRow")) $("premiumRow").hidden = val("pool") !== "all";
@@ -688,6 +730,12 @@ async function init() {
     return;
   }
   owned = readOwned();
+  if (LIVE) {
+    try {
+      const r = await fetch("../connections/connections.csv");
+      if (r.ok) { loadConnCards(await r.text()); colTiers = readColTiers(); }
+    } catch (_) { colTiers = null; }
+  }
   fillContexts();
   $("pool").value = owned.size ? "owned" : "all";
   restoreForm();
@@ -698,6 +746,24 @@ async function init() {
   $("form").addEventListener("input", run);
   $("form").addEventListener("change", run);
   $("form").addEventListener("submit", e => e.preventDefault());
+  if (window.AdCapSave) AdCapSave.onImport(onImported);
+  // The trackers may have changed in another tab: re-read their cookies on return.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    owned = readOwned();
+    if (LIVE) colTiers = readColTiers();
+    run();
+  });
+  run();
+}
+
+// ---- Save import: the Save button at the top right (adcap-save.js) fills the
+// tracker cookies; pick them up and switch to "my collection" / "from my Connections".
+function onImported() {
+  owned = readOwned();
+  if (LIVE) colTiers = readColTiers();
+  if (owned.size) $("pool").value = "owned";
+  if (LIVE && colTiers && $("colTier")) $("colTier").value = "auto";
   run();
 }
 init();

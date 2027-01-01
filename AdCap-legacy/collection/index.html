@@ -88,32 +88,6 @@
 
   .empty { color: var(--muted); padding: 12px 0; }
 
-  /* Import from the game's save */
-  .import { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-            padding: 12px 16px; margin: 0 0 22px; }
-  .import.drag { border-color: var(--accent); border-style: dashed; }
-  .import-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .filebtn { display: inline-block; cursor: pointer; font-weight: 600; color: #fff; background: var(--accent);
-             border-radius: 6px; padding: 7px 14px; }
-  .filebtn:hover { filter: brightness(1.1); }
-  .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  #import-msg { font-size: .9rem; color: var(--muted); }
-  #import-msg.ok { color: var(--owned); }
-  #import-msg.err { color: #c0392b; }
-  .import details { margin-top: 8px; font-size: .92rem; }
-  .import summary { cursor: pointer; color: var(--accent); }
-  .import h3 { font-size: .98rem; margin: 14px 0 4px; }
-  .import ol { margin: 4px 0; padding-left: 22px; }
-  .import li { margin: 3px 0; }
-  .import code { font: .86em ui-monospace, monospace; background: color-mix(in srgb, var(--fg) 8%, transparent);
-                 padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
-  .import pre { margin: 6px 0; padding: 8px 10px; overflow-x: auto; border-radius: 6px;
-                background: color-mix(in srgb, var(--fg) 8%, transparent); font: .84rem/1.4 ui-monospace, monospace; }
-  .import .note { color: var(--muted); }
-  .cmd { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-  .cmd pre { flex: 1; min-width: 0; margin: 0; }
-  .cmd button { flex: none; font-size: .8rem; padding: 4px 10px; }
   details.backup { margin-top: 40px; color: var(--muted); }
   details.backup summary { cursor: pointer; }
   details.backup textarea { width: 100%; min-height: 80px; font: 12px/1.4 ui-monospace, monospace; margin: 8px 0; }
@@ -137,7 +111,7 @@
 
   <header>
     <h1>Collection tracker (legacy version)</h1>
-    <p class="lead">For the legacy Steam version (client 7.4.4); on the current game, use the <a href="../../AdCap/collection/">main collection tracker</a>. Click a piece to mark it as collected, then set its level, or import everything from your PC save file below. Levels past an item's max level are allowed, but count the same as max. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
+    <p class="lead">For the legacy Steam version (client 7.4.4); on the current game, use the <a href="../../AdCap/collection/">main collection tracker</a>. Click a piece to mark it as collected, then set its level, or import everything from your PC save with the save button at the top right. Levels past an item's max level are allowed, but count the same as max. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
   </header>
 
   <noscript><p>This page needs JavaScript.</p></noscript>
@@ -157,42 +131,6 @@
     </div>
   </section>
   <ul class="breakdown" id="breakdown" aria-label="Progress by slot"></ul>
-
-  <section class="import" id="import" aria-labelledby="import-title">
-    <div class="import-row">
-      <label class="filebtn" id="import-title">Import from your save file…
-        <input type="file" id="import-file">
-      </label>
-      <span id="import-msg" role="status" aria-live="polite">Fills in what you own and each item's level from the legacy Steam game. You can also drop the file here.</span>
-    </div>
-    <details>
-      <summary>Where do I find my save file?</summary>
-      <p>The legacy game keeps its save in Unity's "PlayerPrefs": a small file called <code>prefs</code> on Linux and Steam Deck, and the registry on Windows. You pick that file (or a registry export) above. <strong>The file is read right here in your browser and never uploaded anywhere.</strong></p>
-      <p class="note">Close AdVenture Capitalist first: the game writes the latest progress when it exits.</p>
-
-      <h3>Linux and Steam Deck</h3>
-      <p>The legacy version runs natively on Linux, so its save is a file called <code>prefs</code> in <code>~/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code> (Flatpak Steam: <code>~/.var/app/com.valvesoftware.Steam/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code>). On Steam Deck, switch to <strong>Desktop Mode</strong> first.</p>
-      <p><strong>Easiest: let a terminal find it.</strong> Open a terminal (Konsole on Steam Deck), paste this and press <kbd>Enter</kbd>. It copies the save to your Downloads folder:</p>
-      <pre>cp "$(find ~ -path '*/unity3d/Hyper Hippo Productions Ltd_/AdCap!/prefs' -printf '%T@ %p\n' 2&gt;/dev/null | sort -n | tail -1 | cut -d' ' -f2-)" ~/Downloads/adcap-legacy-prefs.xml</pre>
-      <p>Then click <strong>Import from your save file</strong> and choose <code>adcap-legacy-prefs.xml</code> in <strong>Downloads</strong>. Or pick the <code>prefs</code> file directly: in the file picker press <kbd>Ctrl</kbd>+<kbd>L</kbd>, paste the folder path above and choose <code>prefs</code>. Folders starting with a dot are hidden; <kbd>Ctrl</kbd>+<kbd>H</kbd> shows them in most file pickers.</p>
-      <p class="note">Forced the game to run through Proton? Then the save is in the registry file <code>steamapps/compatdata/346900/pfx/user.reg</code> instead; import that.</p>
-
-      <h3>Windows (Steam)</h3>
-      <ol>
-        <li>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>cmd</code> and press <kbd>Enter</kbd>.</li>
-        <li>Paste this line and press <kbd>Enter</kbd>:
-          <pre>reg export "HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!" "%USERPROFILE%\Downloads\adcap-save.reg" /y</pre>
-          It should answer <em>The operation completed successfully.</em></li>
-        <li>Click <strong>Import from your save file</strong> and choose <code>adcap-save.reg</code> in your <strong>Downloads</strong> folder.</li>
-      </ol>
-      <p class="note">The current and the legacy game share this registry key; if you've played both, the export holds both saves and this page reads only the legacy one.</p>
-
-      <h3>Mac</h3>
-      <p class="note">Not supported yet: the Mac save format hasn't been checked. Tick items off by hand instead.</p>
-
-      <p class="note">Importing replaces what is ticked on this page with what your save says. Copy a backup code (bottom of the page) first if you want to keep your current marks.</p>
-    </details>
-  </section>
 
   <div class="controls" role="search">
     <label>Search
@@ -252,6 +190,7 @@
   </footer>
 </div>
 
+<script src="../../assets/adcap-save.js" data-version="legacy"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -314,6 +253,7 @@ function save() {
     if (name.startsWith(COOKIE) && +name.slice(COOKIE.length) >= n)
       document.cookie = `${name}=; Path=/AdCap-legacy/; Max-Age=0${secure}`;
   $("backup").value = s;
+  AdCapSave.changed();
 }
 function load() {
   const jar = readCookies();
@@ -541,86 +481,9 @@ function sortSets() {
 }
 
 // ---- Import from the game's save --------------------------------------------
-// The legacy game keeps its progress in Unity PlayerPrefs under the name
-// "PlayerData_Global" (see PlayerData.Save in the decompiled 7.4.4 client):
-//  - Linux / Steam Deck (native build): the XML file ~/.config/unity3d/
-//    Hyper Hippo Productions Ltd_/AdCap!/prefs, as
-//    <pref name="PlayerData_Global" type="string">BASE64</pref>
-//  - Windows and Proton: the registry key HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!,
-//    exported by regedit / `reg export` (UTF-16) or Proton's user.reg (UTF-8) as
-//    "PlayerData_Global_h<hash>"=hex:2e,48,…,\  (continued on indented lines)
-// Either way the string is "." + base64(LZF(json)) + "|" + salted md5 (Serializer
-// in the client). The JSON is {"playerData": {…}}, where every owned item is a key
-// named after its ItemId (the CSV's id) with its count, which is its level, as a string.
-class SaveError extends Error {}                    // messages meant for the user
-function lzf(src) {                                 // LibLZF decompress (the client's CLZF2)
-  const out = [];
-  for (let i = 0; i < src.length;) {
-    const c = src[i++];
-    if (c < 32) { for (let n = 0; n <= c; n++) out.push(src[i++]); continue; }
-    let len = c >> 5;
-    if (len === 7) len += src[i++];
-    let ref = out.length - ((c & 0x1f) << 8) - src[i++] - 1;
-    if (ref < 0) throw new Error("bad LZF back-reference");
-    for (let n = 0; n < len + 2; n++) out.push(out[ref++]);
-  }
-  return new Uint8Array(out);
-}
-const b64bytes = s => Uint8Array.from(atob(s.replace(/\s+/g, "")), c => c.charCodeAt(0));
-function findSaveString(buf) {
-  const utf16 = buf[0] === 0xFF && buf[1] === 0xFE;
-  const text = new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(buf);
-  const xml = text.match(/<pref\s+name="PlayerData_Global"\s+type="string">([^<]*)<\/pref>/);
-  if (xml) return new TextDecoder().decode(b64bytes(xml[1]));
-  const reg = text.replace(/\\\r?\n[ \t]*/g, "").match(/"PlayerData_Global_h\d+"=hex(?:\(\d+\))?:([0-9a-fA-F,]*)/);
-  if (reg) {
-    const bytes = Uint8Array.from(reg[1].split(",").filter(Boolean), h => parseInt(h, 16));
-    let end = bytes.length;
-    while (end && bytes[end - 1] === 0) end--;                   // trailing NUL(s)
-    return new TextDecoder().decode(bytes.subarray(0, end));
-  }
-  if (/save\.shared\.data_h\d+/.test(text))
-    throw new SaveError("This is a save from the current version of the game, not the legacy one. Use the main collection tracker for it.");
-  throw new SaveError("No legacy AdVenture Capitalist save found in this file. Check that it's the legacy game's prefs file, or an export of the AdCap! registry key.");
-}
-async function readSave(file) {
-  const s = findSaveString(new Uint8Array(await file.arrayBuffer()));
-  const m = s.match(/^\.([A-Za-z0-9+/=]+)\|/);
-  const json = m ? new TextDecoder().decode(lzf(b64bytes(m[1]))) : s;   // very old saves are plain JSON
-  const data = JSON.parse(json).playerData || {};
-  const found = new Map();
-  let seen = 0;
-  for (const it of items) {
-    if (!(it.id in data)) continue;
-    seen++;
-    const qty = parseInt(data[it.id], 10) || 0;
-    if (qty > 0) found.set(it.id, Math.min(qty, LEVEL_LIMIT));
-  }
-  if (!seen) throw new SaveError("The save doesn't list any equipment.");
-  return found;
-}
-async function importSave(file) {
-  const msg = $("import-msg");
-  msg.className = ""; msg.textContent = `Reading ${file.name}…`;
-  try {
-    const found = await readSave(file);
-    const maxed = items.filter(it => (found.get(it.id) || 0) >= it.max).length;
-    const summary = `${found.size} of ${items.length} items collected, ${maxed} at max level`;
-    if (levels.size &&
-        !confirm(`Your save has ${summary}.\n\nReplace the ${levels.size} items currently ticked on this page with it?`)) {
-      msg.textContent = "Import cancelled; nothing changed.";
-      return;
-    }
-    levels = found; unknown = [];
-    refresh(); save();
-    msg.className = "ok"; msg.textContent = `Imported from ${file.name}: ${summary}.`;
-  } catch (err) {
-    msg.className = "err";
-    msg.textContent = err instanceof SaveError ? err.message
-      : "Couldn't read the save in this file; it may be damaged or from an unsupported game version.";
-    if (!(err instanceof SaveError)) console.error(err);
-  }
-}
+// The Save button at the top right (../../assets/adcap-save.js) writes this page's
+// cookie; re-read it when that happens.
+AdCapSave.onImport(() => { load(); refresh(); sortSets(); });
 
 // ---- Boot -----------------------------------------------------------------
 async function init() {
@@ -638,31 +501,6 @@ async function init() {
   save();                                           // refreshes the cookie's expiry on every visit
 }
 
-for (const pre of document.querySelectorAll(".import pre")) {   // copy buttons for the commands
-  const btn = el("button", {type: "button", textContent: "Copy", ariaLabel: "Copy command"});
-  btn.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied ✓"; }
-    catch { getSelection().selectAllChildren(pre); btn.textContent = "Press Ctrl+C"; }
-    setTimeout(() => btn.textContent = "Copy", 1800);
-  });
-  const wrap = el("div", {className: "cmd"});
-  pre.replaceWith(wrap); wrap.append(pre, btn);
-}
-$("import-file").addEventListener("change", e => {
-  const f = e.target.files[0];
-  if (f) importSave(f);
-  e.target.value = "";                              // allow picking the same file again
-});
-{
-  const zone = $("import");
-  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("drag"); });
-  zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
-  zone.addEventListener("drop", e => {
-    e.preventDefault(); zone.classList.remove("drag");
-    const f = e.dataTransfer.files[0];
-    if (f) importSave(f);
-  });
-}
 $("q").addEventListener("input", applyFilters);
 $("f-show").addEventListener("change", applyFilters);
 $("f-rarity").addEventListener("change", applyFilters);
