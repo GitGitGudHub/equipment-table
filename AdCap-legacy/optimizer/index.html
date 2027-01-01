@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear optimizer (legacy version) · AdVenture Capitalist</title>
+<meta name="description" content="Find the best equipment loadout for a planet or event in the legacy Steam version of AdVenture Capitalist.">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/gear-optimizer.css">
+</head>
+<body>
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../../AdCap/">AdCap</a></li>
+      <li><a href="../">Legacy version</a></li>
+      <li aria-current="page">Gear optimizer</li>
+    </ol>
+  </nav>
+
+  <header>
+    <h1>Gear optimizer: legacy version</h1>
+    <p class="lead">For the original Steam version (client 7.4.4). Pick where you're playing and what boosts you have, and this finds the suit pieces and three badges that make you the most money there. It checks every combination. Playing the current version? Use the <a href="../../AdCap/optimizer/">main optimizer</a>.</p>
+  </header>
+
+  <div class="layout">
+  <form id="form" class="controls" autocomplete="off">
+    <fieldset>
+      <legend>Where</legend>
+      <label>Planet or event
+        <select id="ctx"></select>
+      </label>
+      <label id="focusRow" hidden>Optimize for
+        <select id="focus"></select>
+        <span class="hint">Pick one business to also count gear that only boosts that business.</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Gear to choose from</legend>
+      <label>Pool
+        <select id="pool">
+          <option value="owned">My collection</option>
+          <option value="all">All gear in the game</option>
+        </select>
+        <span class="hint"><span id="ownedCount"></span>. “My collection” uses what you marked in the <a href="../collection/">collection tracker</a> in this browser, at your levels.</span>
+      </label>
+      <div id="levelRow" class="row">
+        <label>Levels
+          <select id="levelMode">
+            <option value="max">Each piece at its max level</option>
+            <option value="fixed">Every piece at level…</option>
+          </select>
+        </label>
+        <input id="levelN" type="number" min="1" step="1" value="10" aria-label="Level" hidden>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Profit multipliers</legend>
+      <label>Shop multiplier on this planet
+        <input id="shopMult" type="number" min="0" step="1" value="0">
+        <span class="hint">The x3 / x12 / x27 multipliers bought with gold add up (x3 + x12 = 15). Use 0 if you have none. Profit gear is added to this sum, so the bigger it is, the less profit gear matters.</span>
+      </label>
+      <label id="subRow" class="check"><input id="subscription" type="checkbox"> Subscription active (+9 on Earth)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Angels</legend>
+      <label>Angel gear
+        <select id="angelMode">
+          <option value="lots">I have lots of angels</option>
+          <option value="count">I have exactly…</option>
+          <option value="none">Don't count angel gear</option>
+        </select>
+      </label>
+      <label id="angelCountWrap" hidden>Angels <input id="angelCount" type="number" min="0" step="any" value="1000"></label>
+      <label id="angelPctWrap">Profit per angel (%)
+        <input id="angelPct" type="number" min="0" step="any" value="2">
+        <span class="hint">2% before angel upgrades. Upgrades raise it, and that makes angel gear worth less.</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ad boost</legend>
+      <label>Ad profit boost (+2 to the multiplier while running)
+        <select id="adMode">
+          <option value="none">I don't use it</option>
+          <option value="always">Always on</option>
+          <option value="custom">Part of the time…</option>
+        </select>
+      </label>
+      <label id="adCustom" hidden>Time it's running (%) <input id="adUptime" type="number" min="0" max="100" step="any" value="50"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Profit booster</legend>
+      <label>Booster
+        <select id="boostMode">
+          <option value="none">None on this board</option>
+          <option value="cycle">Normal use (effect, active time, recharge)</option>
+          <option value="always">Always on</option>
+        </select>
+        <span class="hint">Only boosters that hit every business count. Booster gear raises the effect, and recharge gear shortens the recharge.</span>
+      </label>
+      <div id="boostCustom" class="row3" hidden>
+        <label>Effect (×) <input id="boostE" type="number" min="0" step="any" value="2"></label>
+        <label>Active (s) <input id="boostAct" type="number" min="0" step="any" value="30"></label>
+        <label>Recharge (s) <input id="boostRech" type="number" min="0" step="any" value="10800"></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <main id="results" class="results" aria-live="polite"><p class="muted">Loading the equipment data…</p></main>
+  </div>
+
+  <details class="about">
+    <summary>How it works</summary>
+    <ul>
+      <li>Gear effects of the same kind <strong>add up</strong>. Speed, angel and booster gear each form their own pool, and the pools multiply with each other.</li>
+      <li><strong>Profit gear is added, not multiplied.</strong> In this version a business earns <em>(shop multipliers + ad boost + profit booster + subscription + profit gear)</em> × everything else. A +30 profit piece is huge with no shop multiplier and small next to a x27.</li>
+      <li>A piece only counts where it works. Gear with no location works everywhere, planet gear only on its planet, “all events” gear in every event, and event gear in its own event.</li>
+      <li>A piece's effect is <em>base + (level − 1) × growth</em>. <strong>Max level is not a cap.</strong> The game keeps scaling the effect past it, so levels above max are used as they are.</li>
+      <li>Wearing a complete suit multiplies the effect of all three pieces by the suit bonus. Badges never get a suit bonus.</li>
+      <li>Angel gear adds to your profit per angel. With many angels its value levels off at <em>1 + gear ÷ (profit per angel)</em>.</li>
+      <li>Ad boost gear only exists on mobile. The Steam client loads the Steam version of each of those items, which boosts speed or angels instead.</li>
+      <li>Not counted: discount (rebate) gear, and suits whose bonus is gold or megabucks.</li>
+      <li>The result is the multiplier from gear alone, on top of all your other boosts. “Just as good” lists pieces you can swap in without losing anything.</li>
+    </ul>
+  </details>
+  <footer class="credits">
+    <p>AdVenture Capitalist and all of its artwork, including the item, suit and badge icons shown on this page, are the property of <a href="https://hyperhippo.com/" rel="noopener">Hyper Hippo Entertainment</a>. The icons are taken from the game files and used here for reference only.</p>
+    <p>This is an unofficial fan-made tool, not affiliated with or endorsed by Hyper Hippo Entertainment.</p>
+  </footer>
+</div>
+<script>window.GEAR_OPT = {version: "legacy"};</script>
+<script src="../../assets/gear-optimizer.js"></script>
+</body>
+</html>
