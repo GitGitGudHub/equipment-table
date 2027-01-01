@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection tracker · AdVenture Capitalist</title>
+<meta name="description" content="Track which AdVenture Capitalist suits, pieces and badges you own and how far you have levelled them.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  :root {
+    --r-common: #8a8f98; --r-uncommon: #3f9b4f; --r-rare: #2f7bd8; --r-super-rare: #8b4fd8;
+    --r-ultra-rare: #e0742b; --r-legendary: #d4a017; --r-limited: #d6407a;
+    --owned: #2e9e5b; --gold: #d4a017;
+  }
+  .page { max-width: 1280px; }
+  button, input, select, textarea {
+    font: inherit; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  /* Progress summary */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 18px 0 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .label { color: var(--muted); font-size: .9rem; }
+  .stat .pct { font-size: 2.2rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat .count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--owned); transition: width .2s; }
+  .stat.maxed .bar span { background: var(--gold); }
+  .breakdown { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; padding: 0; list-style: none;
+               color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .breakdown b { color: var(--fg); font-weight: 600; }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 8px; }
+  .controls label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+  .controls input[type=search] { min-width: 240px; }
+  #status { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 4px 0 0; }
+
+  /* Sections and grids */
+  h2 .n { color: var(--muted); font-weight: 400; font-size: .95rem; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .set { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--rc, var(--line));
+         border-radius: 10px; padding: 10px 12px 12px; }
+  .set.complete { box-shadow: inset 0 0 0 1px var(--owned); }
+  .set.all-maxed { box-shadow: inset 0 0 0 1px var(--gold); }
+  .set-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .set-head img { width: 44px; height: 44px; flex: none; }
+  .set-title { flex: 1; min-width: 0; }
+  .set-title h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+  .set-title .meta { color: var(--muted); font-size: .8rem; }
+  .set-head button { font-size: .78rem; padding: 3px 8px; flex: none; }
+  .pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+
+  /* One collectible */
+  .item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .badges .item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+  .tile { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column;
+          align-items: center; gap: 2px; width: 100%; padding: 6px 4px; border-radius: 8px; cursor: pointer;
+          border: 2px dashed var(--line); text-align: center; }
+  .tile:hover { border-color: var(--accent); }
+  .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tile img { width: 64px; height: 64px; filter: grayscale(1); opacity: .4; transition: opacity .15s, filter .15s; }
+  .tile .name { font-size: .8rem; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+  .tile .rar { font-size: .68rem; font-weight: 600; color: var(--rc); text-transform: uppercase; letter-spacing: .03em; }
+  .tile .check { position: absolute; top: 3px; right: 4px; font-size: .85rem; line-height: 1; }
+  .item.owned .tile { border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 9%, transparent); }
+  .item.owned .tile img { filter: none; opacity: 1; }
+  .item.owned .tile .name { color: var(--fg); }
+  .item.owned .check::before { content: "✔"; color: var(--owned); }
+  .item.maxed .check::before { content: "★"; color: var(--gold); font-size: 1.05rem; }
+
+  .lvl { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .8rem;
+         color: var(--muted); font-variant-numeric: tabular-nums; min-height: 52px; }
+  .lvl > div { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
+  .lvl button { padding: 1px 7px; font-size: .85rem; line-height: 1.4; }
+  .lvl input { width: 2.8em; min-width: 0; padding: 2px 3px; text-align: center; font-size: .85rem; -moz-appearance: textfield; }
+  .lvl input::-webkit-inner-spin-button, .lvl input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .lvl .maxbtn { font-size: .72rem; padding: 2px 6px; }
+  .item.maxed .lvl .maxbtn { display: none; }
+  .lvl .at-max { display: none; color: var(--gold); font-weight: 600; }
+  .item.maxed .lvl .at-max { display: inline; }
+  .item:not(.owned) .lvl > * { visibility: hidden; }
+
+  .empty { color: var(--muted); padding: 12px 0; }
+  details.backup { margin-top: 40px; color: var(--muted); }
+  details.backup summary { cursor: pointer; }
+  details.backup textarea { width: 100%; min-height: 80px; font: 12px/1.4 ui-monospace, monospace; margin: 8px 0; }
+  details.backup .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .danger { color: #c0392b; }
+  noscript p { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../">AdCap</a></li>
+      <li aria-current="page">Collection</li>
+    </ol>
+  </nav>
+
+  <header>
+    <h1>Collection tracker</h1>
+    <p class="lead">Click a piece to mark it as collected, then set its level. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
+  </header>
+
+  <noscript><p>This page needs JavaScript.</p></noscript>
+
+  <section class="summary" aria-label="Collection progress">
+    <div class="stat owned">
+      <div class="label">Collected</div>
+      <div class="pct" id="pct-owned">–</div>
+      <div class="count" id="cnt-owned"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-owned"></span></div>
+    </div>
+    <div class="stat maxed">
+      <div class="label">Collected at max level</div>
+      <div class="pct" id="pct-maxed">–</div>
+      <div class="count" id="cnt-maxed"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-maxed"></span></div>
+    </div>
+  </section>
+  <ul class="breakdown" id="breakdown" aria-label="Progress by slot"></ul>
+
+  <div class="controls" role="search">
+    <label>Search
+      <input type="search" id="q" placeholder="Item or set name…" autocomplete="off">
+    </label>
+    <label>Show
+      <select id="f-show">
+        <option value="">Everything</option>
+        <option value="missing">Not collected</option>
+        <option value="owned">Collected</option>
+        <option value="levelling">Collected, not maxed</option>
+        <option value="maxed">Maxed</option>
+      </select>
+    </label>
+    <label>Rarity <select id="f-rarity"><option value="">All</option></select></label>
+    <label>Sort sets
+      <select id="f-sort">
+        <option value="name">By name</option>
+        <option value="rarity">By rarity</option>
+        <option value="progress">By progress</option>
+      </select>
+    </label>
+  </div>
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+
+  <main>
+    <section aria-labelledby="h-sets">
+      <h2 id="h-sets">Suits <span class="n" id="n-sets"></span></h2>
+      <div class="sets" id="sets"></div>
+    </section>
+    <section aria-labelledby="h-badges">
+      <h2 id="h-badges">Badges <span class="n" id="n-badges"></span></h2>
+      <div class="badges" id="badges"></div>
+    </section>
+  </main>
+
+  <details class="backup">
+    <summary>Backup, restore &amp; reset</summary>
+    <p>Cookies can be cleared by your browser. Copy this code somewhere safe to restore your progress later or move it to another device.</p>
+    <textarea id="backup" spellcheck="false" aria-label="Backup code"></textarea>
+    <div class="row">
+      <button type="button" id="b-copy">Copy code</button>
+      <button type="button" id="b-load">Restore from code</button>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" id="b-reset" class="danger">Reset all progress</button>
+    </div>
+  </details>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TYPES = ["head", "shirt", "pants"];                 // order of pieces inside a set
+const TYPE_LABEL = {head: "Heads", shirt: "Shirts", pants: "Pants", badge: "Badges"};
+const RARITY_ORDER = ["common", "uncommon", "rare", "super.rare", "ultra.rare", "legendary", "limited"];
+const rarityKey = r => r.replace(/^rarity\./, "");
+const rarityRank = r => { const i = RARITY_ORDER.indexOf(rarityKey(r)); return i < 0 ? 99 : i; };
+const rarityLabel = r => rarityKey(r).split(".").map(s => s[0].toUpperCase() + s.slice(1)).join(" ");
+const rarityVar = r => `var(--r-${rarityKey(r).replace(".", "-")}, var(--line))`;
+const byName = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
+
+// ---- Saved progress -------------------------------------------------------
+// Stored as cookies "adcap_collection_0", "_1", … (split so no cookie passes
+// ~3.6 KB). The value is "1" (format version) followed by one 7-char entry per
+// collected item: a 5-char base-36 hash of the item id + its level as 2 base-36
+// chars. Items not in the list are not collected. Entries whose hash is no
+// longer in the data (e.g. a removed item) are kept as-is, not dropped.
+const COOKIE = "adcap_collection_", CHUNK = 3600, MAX_AGE = 400 * 24 * 3600;
+function hashKey(id) {                              // FNV-1a 32-bit, mod 36^5
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(id)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h % 60466176).toString(36).padStart(5, "0");
+}
+let items = [], byKey = new Map(), levels = new Map(), unknown = [];
+
+function encode() {
+  let s = "1";
+  for (const [id, lvl] of levels) s += hashKey(id) + lvl.toString(36).padStart(2, "0");
+  return s + unknown.join("");
+}
+function decode(s) {
+  levels = new Map(); unknown = [];
+  s = (s || "").trim();
+  if (!s) return true;
+  if (s[0] !== "1" || (s.length - 1) % 7 || /[^0-9a-z]/.test(s)) return false;
+  for (let i = 1; i < s.length; i += 7) {
+    const key = s.slice(i, i + 5), lvl = parseInt(s.slice(i + 5, i + 7), 36);
+    const it = byKey.get(key);
+    if (it) levels.set(it.id, Math.min(Math.max(lvl || 1, 1), it.max));
+    else unknown.push(s.slice(i, i + 7));
+  }
+  return true;
+}
+function readCookies() {
+  const jar = {};
+  for (const part of document.cookie.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) jar[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return jar;
+}
+function save() {
+  const s = encode(), jar = readCookies(), secure = location.protocol === "https:" ? "; Secure" : "";
+  const attrs = `; Path=/AdCap/; Max-Age=${MAX_AGE}; SameSite=Lax${secure}`;
+  let n = 0;
+  for (let i = 0; i < s.length; i += CHUNK) document.cookie = `${COOKIE}${n++}=${s.slice(i, i + CHUNK)}${attrs}`;
+  for (const name in jar)                           // drop chunks left over from a longer save
+    if (name.startsWith(COOKIE) && +name.slice(COOKIE.length) >= n)
+      document.cookie = `${name}=; Path=/AdCap/; Max-Age=0${secure}`;
+  $("backup").value = s;
+}
+function load() {
+  const jar = readCookies();
+  let s = "";
+  for (let n = 0; (COOKIE + n) in jar; n++) s += jar[COOKIE + n];
+  if (!decode(s)) { console.warn("Ignoring unreadable collection cookie"); decode(""); }
+}
+
+// ---- Data -----------------------------------------------------------------
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.length > 1 || r[0] !== "");
+}
+
+let sets = [], badges = [];
+async function loadData() {
+  const [csvRes, setsRes] = await Promise.all([fetch("../equipment/equipment.csv"), fetch("sets.json")]);
+  if (!csvRes.ok) throw new Error(`equipment.csv: HTTP ${csvRes.status}`);
+  const setInfo = setsRes.ok ? await setsRes.json() : {};
+  const [head, ...rows] = parseCSV(await csvRes.text());
+  const col = name => head.indexOf(name);
+  const C = {id: col("id"), type: col("type"), rarity: col("rarity_id"), group: col("group_id"),
+             max: col("max_level"), name: col("name_en"), setRarity: col("set_rarity_id")};
+  const groups = new Map();
+  for (const r of rows) {
+    const type = r[C.type];
+    if (type !== "badge" && !TYPES.includes(type)) continue;          // trophies aren't collectibles
+    const it = {id: r[C.id], type, rarity: r[C.rarity], name: r[C.name],
+                max: Math.max(1, parseInt(r[C.max], 10) || 1), group: r[C.group]};
+    const key = hashKey(it.id);
+    if (byKey.has(key)) console.error(`Hash collision: ${it.id} / ${byKey.get(key).id}`);
+    byKey.set(key, it);
+    items.push(it);
+    if (type === "badge") { badges.push(it); continue; }
+    if (!groups.has(it.group))
+      groups.set(it.group, {id: it.group, rarity: r[C.setRarity] || it.rarity,
+                            name: setInfo[it.group]?.name || it.group.split(".").pop(), pieces: []});
+    groups.get(it.group).pieces.push(it);
+  }
+  sets = [...groups.values()];
+  for (const s of sets)
+    s.pieces.sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type) || byName(a.name, b.name));
+  badges.sort((a, b) => byName(a.name, b.name));
+}
+
+// ---- Rendering ------------------------------------------------------------
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const isOwned = it => levels.has(it.id);
+const isMaxed = it => levels.get(it.id) === it.max;
+const iconSrc = id => `icons/${id}.webp`;
+
+function buildItem(it) {
+  const img = el("img", {src: iconSrc(it.id), alt: "", loading: "lazy", width: 64, height: 64});
+  const tile = el("button", {type: "button", className: "tile"},
+    el("span", {className: "check", ariaHidden: "true"}), img,
+    el("span", {className: "name", textContent: it.name}),
+    el("span", {className: "rar", textContent: rarityLabel(it.rarity)}));
+  tile.addEventListener("click", () => setLevel(it, isOwned(it) ? 0 : 1));
+
+  const lvl = el("div", {className: "lvl"});
+  if (it.max > 1) {
+    const input = el("input", {type: "number", min: 1, max: it.max, inputMode: "numeric",
+                               ariaLabel: `Level of ${it.name}`});
+    input.addEventListener("change", () => {
+      const v = parseInt(input.value, 10);
+      setLevel(it, Number.isFinite(v) ? Math.min(Math.max(v, 1), it.max) : levels.get(it.id) || 1);
+    });
+    const minus = el("button", {type: "button", textContent: "−", ariaLabel: `Lower level of ${it.name}`});
+    const plus = el("button", {type: "button", textContent: "+", ariaLabel: `Raise level of ${it.name}`});
+    const maxb = el("button", {type: "button", className: "maxbtn", textContent: "Max",
+                               ariaLabel: `Set ${it.name} to max level`});
+    minus.addEventListener("click", () => setLevel(it, Math.max(1, (levels.get(it.id) || 1) - 1)));
+    plus.addEventListener("click", () => setLevel(it, Math.min(it.max, (levels.get(it.id) || 0) + 1)));
+    maxb.addEventListener("click", () => setLevel(it, it.max));
+    lvl.append(el("div", {}, minus, input, plus),
+               el("div", {}, el("span", {textContent: `of ${it.max}`}), maxb,
+                  el("span", {className: "at-max", textContent: "· max"})));
+    it.input = input;
+  } else {
+    lvl.append(el("div", {}, el("span", {className: "at-max", textContent: "★ Max level 1"})));
+  }
+  it.el = el("div", {className: "item"}, tile, lvl);
+  it.el.style.setProperty("--rc", rarityVar(it.rarity));
+  it.tile = tile;
+  return it.el;
+}
+
+function buildSet(s) {
+  const allBtn = el("button", {type: "button"});
+  allBtn.addEventListener("click", () => {
+    const all = s.pieces.every(isOwned);
+    for (const p of s.pieces) if (all || !isOwned(p)) setLevel(p, all ? 0 : 1, false);
+    refresh(); save();
+  });
+  s.meta = el("div", {className: "meta"});
+  s.allBtn = allBtn;
+  s.el = el("article", {className: "set"},
+    el("div", {className: "set-head"},
+      el("img", {src: iconSrc(s.id), alt: "", loading: "lazy", width: 44, height: 44}),
+      el("div", {className: "set-title"}, el("h3", {textContent: s.name}), s.meta),
+      allBtn),
+    el("div", {className: "pieces"}, ...s.pieces.map(buildItem)));
+  s.el.style.setProperty("--rc", rarityVar(s.rarity));
+  s.el.setAttribute("aria-label", s.name);
+}
+
+function paintItem(it) {
+  const owned = isOwned(it), maxed = isMaxed(it), lvl = levels.get(it.id);
+  it.el.classList.toggle("owned", owned);
+  it.el.classList.toggle("maxed", maxed);
+  it.tile.setAttribute("aria-pressed", owned);
+  it.tile.title = `${it.name}: ${owned ? `collected, level ${lvl} of ${it.max}` : "not collected"}. Click to ${owned ? "unmark" : "mark as collected"}.`;
+  if (it.input && document.activeElement !== it.input) it.input.value = owned ? lvl : "";
+  if (it.input) it.input.disabled = !owned;
+}
+function paintSet(s) {
+  const own = s.pieces.filter(isOwned).length, max = s.pieces.filter(isMaxed).length, n = s.pieces.length;
+  s.meta.textContent = `${rarityLabel(s.rarity)} · ${own}/${n} collected · ${max}/${n} maxed`;
+  s.el.classList.toggle("complete", own === n && max < n);
+  s.el.classList.toggle("all-maxed", max === n);
+  s.allBtn.textContent = own === n ? "Clear set" : "Collect all";
+  s.allBtn.setAttribute("aria-label", `${own === n ? "Clear" : "Collect"} every piece of ${s.name}`);
+}
+function paintTotals() {
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace(/\.0$/, "") + "%" : "–";
+  const own = items.filter(isOwned).length, max = items.filter(isMaxed).length, n = items.length;
+  $("pct-owned").textContent = pct(own, n); $("cnt-owned").textContent = `${own} of ${n} items`;
+  $("pct-maxed").textContent = pct(max, n); $("cnt-maxed").textContent = `${max} of ${n} items`;
+  $("bar-owned").style.width = pct(own, n); $("bar-maxed").style.width = pct(max, n);
+  $("breakdown").replaceChildren(...["head", "shirt", "pants", "badge"].map(t => {
+    const of = items.filter(i => i.type === t);
+    return el("li", {}, `${TYPE_LABEL[t]}: `, el("b", {textContent: `${of.filter(isOwned).length}/${of.length}`}),
+              ` collected · ${of.filter(isMaxed).length} maxed`);
+  }), el("li", {}, "Full suits: ", el("b", {textContent: `${sets.filter(s => s.pieces.every(isOwned)).length}/${sets.length}`})));
+}
+
+function setLevel(it, lvl, commit = true) {
+  if (lvl > 0) levels.set(it.id, lvl); else levels.delete(it.id);
+  if (commit) { paintItem(it); const s = sets.find(x => x.id === it.group); if (s) paintSet(s); paintTotals(); save(); }
+}
+function refresh() {
+  items.forEach(paintItem); sets.forEach(paintSet); paintTotals(); applyFilters();
+}
+
+// ---- Filtering & sorting --------------------------------------------------
+function matchesState(it, show) {
+  switch (show) {
+    case "missing": return !isOwned(it);
+    case "owned": return isOwned(it);
+    case "levelling": return isOwned(it) && !isMaxed(it);
+    case "maxed": return isMaxed(it);
+    default: return true;
+  }
+}
+function applyFilters() {
+  const q = $("q").value.trim().toLowerCase(), show = $("f-show").value, rar = $("f-rarity").value;
+  const ok = it => matchesState(it, show) && (!rar || it.rarity === rar);
+  let shownItems = 0, shownSets = 0, shownBadges = 0;
+  for (const s of sets) {
+    const setHit = !q || s.name.toLowerCase().includes(q);
+    let any = false;
+    for (const p of s.pieces) {
+      const vis = ok(p) && (setHit || p.name.toLowerCase().includes(q));
+      p.el.hidden = !vis; if (vis) { any = true; shownItems++; }
+    }
+    s.el.hidden = !any; if (any) shownSets++;
+  }
+  for (const b of badges) {
+    const vis = ok(b) && (!q || b.name.toLowerCase().includes(q));
+    b.el.hidden = !vis; if (vis) { shownBadges++; shownItems++; }
+  }
+  $("n-sets").textContent = `(${shownSets} of ${sets.length})`;
+  $("n-badges").textContent = `(${shownBadges} of ${badges.length})`;
+  $("sets-empty").hidden = shownSets > 0;
+  $("badges-empty").hidden = shownBadges > 0;
+  $("status").textContent = shownItems === items.length ? `${items.length} items`
+    : `Showing ${shownItems} of ${items.length} items`;
+}
+function sortSets() {
+  const how = $("f-sort").value;
+  const progress = s => s.pieces.filter(isOwned).length + s.pieces.filter(isMaxed).length / 10;
+  const cmp = {
+    name: (a, b) => byName(a.name, b.name),
+    rarity: (a, b) => rarityRank(b.rarity) - rarityRank(a.rarity) || byName(a.name, b.name),
+    progress: (a, b) => progress(b) - progress(a) || byName(a.name, b.name),
+  }[how];
+  $("sets").replaceChildren(...[...sets].sort(cmp).map(s => s.el), $("sets-empty"));
+}
+
+// ---- Boot -----------------------------------------------------------------
+async function init() {
+  await loadData();
+  load();
+  sets.forEach(buildSet);
+  $("sets").append(...sets.map(s => s.el), el("p", {id: "sets-empty", className: "empty", textContent: "No suits match."}));
+  $("badges").append(...badges.map(buildItem), el("p", {id: "badges-empty", className: "empty", textContent: "No badges match."}));
+  const rarities = [...new Set(items.map(i => i.rarity))].sort((a, b) => rarityRank(a) - rarityRank(b));
+  $("f-rarity").append(...rarities.map(r => el("option", {value: r, textContent: rarityLabel(r)})));
+  sortSets();
+  refresh();
+  save();                                           // refreshes the cookie's expiry on every visit
+}
+
+$("q").addEventListener("input", applyFilters);
+$("f-show").addEventListener("change", applyFilters);
+$("f-rarity").addEventListener("change", applyFilters);
+$("f-sort").addEventListener("change", sortSets);
+$("b-copy").addEventListener("click", async () => {
+  $("backup").value = encode(); $("backup").select();
+  try { await navigator.clipboard.writeText(encode()); $("b-copy").textContent = "Copied ✓"; }
+  catch { document.execCommand("copy"); }
+  setTimeout(() => $("b-copy").textContent = "Copy code", 1500);
+});
+$("b-load").addEventListener("click", () => {
+  const before = encode();
+  if (!decode($("backup").value)) { decode(before); alert("That doesn't look like a backup code from this page."); return; }
+  refresh(); save();
+});
+$("b-reset").addEventListener("click", () => {
+  if (!confirm("Forget every collected item and level on this device?")) return;
+  levels.clear(); unknown = []; refresh(); save();
+});
+
+init().catch(err => {
+  $("status").textContent = `Could not load the item data (${err.message}). If you opened this file from disk, serve the site over HTTP instead (e.g. python3 -m http.server).`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+{
+ "equipment.set.10year.decadence": {
+  "name": "Decadence Tuxedo"
+ },
+ "equipment.set.allstar.cakeday": {
+  "name": "Happy Cakeday Outfit"
+ },
+ "equipment.set.anime.factiona.01": {
+  "name": "Slayer Corps Couture"
+ },
+ "equipment.set.anime.factiona.02": {
+  "name": "Ninjutsu Suitsu"
+ },
+ "equipment.set.anime.factiona.03": {
+  "name": "Duster of Delusions"
+ },
+ "equipment.set.anime.factionb.01": {
+  "name": "Demon Drip"
+ },
+ "equipment.set.anime.factionb.02": {
+  "name": "Dungeon Duds"
+ },
+ "equipment.set.anime.factionb.03": {
+  "name": "Sentai Suit"
+ },
+ "equipment.set.arcade.retro": {
+  "name": "Retro Duds"
+ },
+ "equipment.set.blackfriday.bigbargain": {
+  "name": "Big Bargain Suit"
+ },
+ "equipment.set.capcom.heroic": {
+  "name": "Heroic Suit"
+ },
+ "equipment.set.capcom.rogue": {
+  "name": "Rogue Suit"
+ },
+ "equipment.set.cartoon.goodnight": {
+  "name": "Goodnight Moon Astrotux"
+ },
+ "equipment.set.cartoon.profitpj": {
+  "name": "Profit PJ"
+ },
+ "equipment.set.cartoon.snuggle": {
+  "name": "Snuggle Buggle Spacetux"
+ },
+ "equipment.set.cartoon.tuckedin": {
+  "name": "Tucked-in & Tails Tuxedo"
+ },
+ "equipment.set.clockedinclassic": {
+  "name": "Clocked In Classic"
+ },
+ "equipment.set.default.underdressed": {
+  "name": "Underdressed Tuxedo"
+ },
+ "equipment.set.earth.alabaster": {
+  "name": "Alabaster Master Tuxedo"
+ },
+ "equipment.set.earth.bigbux": {
+  "name": "Big Bux Tux"
+ },
+ "equipment.set.earth.bluesuede": {
+  "name": "Blue Suede Tuxedo"
+ },
+ "equipment.set.earth.blushing": {
+  "name": "Blushing Tuxedo"
+ },
+ "equipment.set.earth.heliotropical": {
+  "name": "Heliotropical Tuxedo"
+ },
+ "equipment.set.earth.ostentasteful": {
+  "name": "Ostentasteful Gold Tuxedo"
+ },
+ "equipment.set.earth.steal": {
+  "name": "Steal of a Teal Tuxedo"
+ },
+ "equipment.set.earth.sunraise": {
+  "name": "Sunraise Tuxedo"
+ },
+ "equipment.set.earth.tiptop": {
+  "name": "Tip-Top Tuxedo"
+ },
+ "equipment.set.easter.luck": {
+  "name": "Luck o' the I-Wish Suit"
+ },
+ "equipment.set.erroritem.donotuse": {
+  "name": "Whoopsie Daisy Outfit"
+ },
+ "equipment.set.fashionistmogul": {
+  "name": "Fashionista Mogul"
+ },
+ "equipment.set.fusfood.tasteful": {
+  "name": "Tasteful Chef Attire"
+ },
+ "equipment.set.glowingregalia": {
+  "name": "Glowing Regalia"
+ },
+ "equipment.set.halloween.vambuyer": {
+  "name": "Vam-buyer Attire"
+ },
+ "equipment.set.halloweenblockparty.cashamia": {
+  "name": "Casha-Mia Suit"
+ },
+ "equipment.set.hero.darkknit": {
+  "name": "The Dark Knit"
+ },
+ "equipment.set.holiday.jingle": {
+  "name": "Jingle Tuxedo"
+ },
+ "equipment.set.kpop": {
+  "name": "K-Cap Cash Hunter"
+ },
+ "equipment.set.mars.blue": {
+  "name": "Blue View Spacetux"
+ },
+ "equipment.set.mars.bruno": {
+  "name": "The Bruno Spacetux"
+ },
+ "equipment.set.mars.everdent": {
+  "name": "Everdent Horizon Spacetux"
+ },
+ "equipment.set.mars.light": {
+  "name": "Light & Ares Spacetux"
+ },
+ "equipment.set.mars.peritwinkle": {
+  "name": "Peri-Twinkle Spacetux"
+ },
+ "equipment.set.mars.propercopper": {
+  "name": "Proper Copper Spacetux"
+ },
+ "equipment.set.mars.rover": {
+  "name": "Rover Romper Spacetux"
+ },
+ "equipment.set.mars.seeingred": {
+  "name": "Seeing Red Spacetux"
+ },
+ "equipment.set.mars.wheelin": {
+  "name": "Wheelin' & Tealin' Spacetux"
+ },
+ "equipment.set.medieval.reign": {
+  "name": "Make It Reign Ensemble"
+ },
+ "equipment.set.moon.clockwork": {
+  "name": "Clockwork Astrotux"
+ },
+ "equipment.set.moon.dollar": {
+  "name": "Dollar Bill-E Holiday Astrotux"
+ },
+ "equipment.set.moon.gouda": {
+  "name": "Gouda Looking Astrotux"
+ },
+ "equipment.set.moon.lavendar": {
+  "name": "Lunar Lavendar Astrotux"
+ },
+ "equipment.set.moon.lunar": {
+  "name": "Lunar Astrotux"
+ },
+ "equipment.set.moon.pale": {
+  "name": "Pale Tails Astrotux"
+ },
+ "equipment.set.moon.reddrover": {
+  "name": "Red Drover Astrotux"
+ },
+ "equipment.set.moon.sea": {
+  "name": "Sea of Tranquiliteal Astrotux"
+ },
+ "equipment.set.moon.terraformfitting": {
+  "name": "Terraform-Fitting Astrotux"
+ },
+ "equipment.set.music.wonderwallet": {
+  "name": "Wonder-Wallet Outfit"
+ },
+ "equipment.set.newyears.resolution": {
+  "name": "Resolution Delusion Suit"
+ },
+ "equipment.set.obscureluxury": {
+  "name": "Obscure Luxury"
+ },
+ "equipment.set.obscurianorigins": {
+  "name": "Obscurian Origins"
+ },
+ "equipment.set.pinstripeprestige": {
+  "name": "Pinstripe Prestige"
+ },
+ "equipment.set.planet.humble": {
+  "name": "Humble Beginnings Suit"
+ },
+ "equipment.set.profitabowl.gimme": {
+  "name": "Gimme A Quarterback Tuxedo"
+ },
+ "equipment.set.space.space": {
+  "name": "Space Treksuit"
+ },
+ "equipment.set.sports.knockout": {
+  "name": "Knockout Gear"
+ },
+ "equipment.set.thanksgiving.fall": {
+  "name": "Plaid Tuxedo"
+ },
+ "equipment.set.themepark.bigtop": {
+  "name": "Big-Top Tuxedo"
+ },
+ "equipment.set.themepark.crater": {
+  "name": "Center Crater Astrotux"
+ },
+ "equipment.set.themepark.redring": {
+  "name": "Red Ring Spacetux"
+ },
+ "equipment.set.time.threads": {
+  "name": "Threads of Time"
+ },
+ "equipment.set.vacationisland.outofoffice": {
+  "name": "Out of Office Attire"
+ },
+ "equipment.set.vacationisland.sunnysabbatical": {
+  "name": "Sunny Sabbatical Attire"
+ },
+ "equipment.set.valentines.bemine": {
+  "name": "Be Mine Finery"
+ },
+ "equipment.set.veteran": {
+  "name": "Diamond Suit"
+ },
+ "equipment.set.xmas.jingle": {
+  "name": "Jingle Bell Frock"
+ }
+}
