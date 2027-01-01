@@ -1,0 +1,155 @@
+{
+ "adams_universal_blockparty_suit": {
+  "name": "Casha-Mia Suit"
+ },
+ "champion_universal_sport_suit": {
+  "name": "Knockout Gear"
+ },
+ "cyborg_universal_space_suit": {
+  "name": "Space Treksuit"
+ },
+ "default_earth_basic_suit": {
+  "name": "Tip-Top Tuxedo"
+ },
+ "default_earth_blue_suit": {
+  "name": "Blue Suede Tuxedo"
+ },
+ "default_earth_gold_suit": {
+  "name": "Ostentasteful Gold Tuxedo"
+ },
+ "default_earth_green_suit": {
+  "name": "Big Bux Tux"
+ },
+ "default_earth_orange_suit": {
+  "name": "Sunraise Tuxedo"
+ },
+ "default_earth_purple_suit": {
+  "name": "Heliotropical Tuxedo"
+ },
+ "default_earth_red_suit": {
+  "name": "Blushing Tuxedo"
+ },
+ "default_earth_teal_suit": {
+  "name": "Steal of a Teal Tuxedo"
+ },
+ "default_earth_white_suit": {
+  "name": "Alabaster Master Tuxedo"
+ },
+ "default_mars_basic_suit": {
+  "name": "Rover Romper Spacetux"
+ },
+ "default_mars_blue_suit": {
+  "name": "Blue View Spacetux"
+ },
+ "default_mars_gold_suit": {
+  "name": "The Bruno Spacetux"
+ },
+ "default_mars_green_suit": {
+  "name": "Everdent Horizon Spacetux"
+ },
+ "default_mars_orange_suit": {
+  "name": "Proper Copper Spacetux"
+ },
+ "default_mars_purple_suit": {
+  "name": "Peri-Twinkle Spacetux"
+ },
+ "default_mars_red_suit": {
+  "name": "Seeing Red Spacetux"
+ },
+ "default_mars_teal_suit": {
+  "name": "Wheelin' & Tealin' Spacetux"
+ },
+ "default_mars_white_suit": {
+  "name": "Light & Ares Spacetux"
+ },
+ "default_moon_basic_suit": {
+  "name": "Lunar Astrotux"
+ },
+ "default_moon_blue_suit": {
+  "name": "Dollar Bill-E Holiday Astrotux"
+ },
+ "default_moon_gold_suit": {
+  "name": "Gouda Looking Astrotux"
+ },
+ "default_moon_green_suit": {
+  "name": "Terraform-Fitting Astrotux"
+ },
+ "default_moon_orange_suit": {
+  "name": "Clockwork Astrotux"
+ },
+ "default_moon_purple_suit": {
+  "name": "Lunar Lavendar Astrotux"
+ },
+ "default_moon_red_suit": {
+  "name": "Red Drover Astrotux"
+ },
+ "default_moon_teal_suit": {
+  "name": "Sea of Tranquiliteal Astrotux"
+ },
+ "default_moon_white_suit": {
+  "name": "Pale Tails Astrotux"
+ },
+ "draculist_universal_basic_suit": {
+  "name": "Vam-buyer Attire"
+ },
+ "gamer_universal_arcade_suit": {
+  "name": "Retro Duds"
+ },
+ "gastby_universal_valentine_suit": {
+  "name": "Be Mine Finery"
+ },
+ "jammies_earth_basic_suit": {
+  "name": "Tucked-in & Tails Tuxedo"
+ },
+ "jammies_mars_basic_suit": {
+  "name": "Snuggle Buggle Spacetux"
+ },
+ "jammies_moon_basic_suit": {
+  "name": "Goodnight Moon Astrotux"
+ },
+ "leprechaun_universal_easter_suit": {
+  "name": "Luck o' the I-Wish Suit"
+ },
+ "medieval_universal_basic_suit": {
+  "name": "Whoopsie Daisy Outfit"
+ },
+ "nude_universal_basic_suit": {
+  "name": "Underdressed Tuxedo"
+ },
+ "party_universal_newyear_suit": {
+  "name": "Resolution Delusion Suit"
+ },
+ "plaid_universal_basic_suit": {
+  "name": "Chequered Tuxedo"
+ },
+ "profitabowl_universal_basic_suit": {
+  "name": "Gimme A Quarterback Tuxedo"
+ },
+ "real_medieval_universal_basic_suit": {
+  "name": "Make-It-Reign Ensemble"
+ },
+ "ringmaster_earth_basic_suit": {
+  "name": "Big-Top Tuxedo"
+ },
+ "ringmaster_mars_basic_suit": {
+  "name": "Red Ring Spacetux"
+ },
+ "ringmaster_moon_basic_suit": {
+  "name": "Center Crater Astrotux"
+ },
+ "salesman_universal_blackfriday_suit": {
+  "name": "Big Bargain Suit"
+ },
+ "santa_universal_basic_suit": {
+  "name": "Jingle Tuxedo"
+ },
+ "twosuit_universal_hero_suit": {
+  "name": "The Dark Knit"
+ },
+ "ugly_universal_xmas_suit": {
+  "name": "Jingle Bell Frock"
+ },
+ "woodstocky_universal_music_suit": {
+  "name": "Wonder-Wallet Outfit"
+ }
+}

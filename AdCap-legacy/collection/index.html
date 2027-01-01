@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection tracker · AdVenture Capitalist</title>
+<meta name="description" content="Track which AdVenture Capitalist suits, pieces and badges you own and how far you have levelled them.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  :root {
+    --r-common: #8a8f98; --r-uncommon: #3f9b4f; --r-rare: #2f7bd8; --r-super-rare: #8b4fd8;
+    --r-ultra-rare: #e0742b; --r-legendary: #d4a017; --r-limited: #d6407a;
+    --owned: #2e9e5b; --gold: #d4a017;
+  }
+  .page { max-width: 1280px; }
+  button, input, select, textarea {
+    font: inherit; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  /* Progress summary */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 18px 0 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .label { color: var(--muted); font-size: .9rem; }
+  .stat .pct { font-size: 2.2rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat .count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--owned); transition: width .2s; }
+  .stat.maxed .bar span { background: var(--gold); }
+  .breakdown { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; padding: 0; list-style: none;
+               color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .breakdown b { color: var(--fg); font-weight: 600; }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 8px; }
+  .controls label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+  .controls input[type=search] { min-width: 240px; }
+  #status { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 4px 0 0; }
+
+  /* Sections and grids */
+  h2 .n { color: var(--muted); font-weight: 400; font-size: .95rem; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .set { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--rc, var(--line));
+         border-radius: 10px; padding: 10px 12px 12px; }
+  .set.complete { box-shadow: inset 0 0 0 1px var(--owned); }
+  .set.all-maxed { box-shadow: inset 0 0 0 1px var(--gold); }
+  .set-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .set-head img { width: 44px; height: 44px; flex: none; }
+  .set-title { flex: 1; min-width: 0; }
+  .set-title h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+  .set-title .meta { color: var(--muted); font-size: .8rem; }
+  .set-head button { font-size: .78rem; padding: 3px 8px; flex: none; }
+  .pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+
+  /* One collectible */
+  .item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .badges .item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+  .tile { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column;
+          align-items: center; gap: 2px; width: 100%; padding: 6px 4px; border-radius: 8px; cursor: pointer;
+          border: 2px dashed var(--line); text-align: center; }
+  .tile:hover { border-color: var(--accent); }
+  .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tile img { width: 64px; height: 64px; filter: grayscale(1); opacity: .4; transition: opacity .15s, filter .15s; }
+  .tile .name { font-size: .8rem; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+  .tile .rar { font-size: .68rem; font-weight: 600; color: var(--rc); text-transform: uppercase; letter-spacing: .03em; }
+  .tile .check { position: absolute; top: 3px; right: 4px; font-size: .85rem; line-height: 1; }
+  .item.owned .tile { border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 9%, transparent); }
+  .item.owned .tile img { filter: none; opacity: 1; }
+  .item.owned .tile .name { color: var(--fg); }
+  .item.owned .check::before { content: "✔"; color: var(--owned); }
+  .item.maxed .check::before { content: "★"; color: var(--gold); font-size: 1.05rem; }
+
+  .lvl { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .8rem;
+         color: var(--muted); font-variant-numeric: tabular-nums; min-height: 52px; }
+  .lvl > div { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
+  .lvl button { padding: 1px 7px; font-size: .85rem; line-height: 1.4; }
+  .lvl input { width: 3.2em; min-width: 0; padding: 2px 3px; text-align: center; font-size: .85rem; -moz-appearance: textfield; }
+  .lvl input::-webkit-inner-spin-button, .lvl input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .lvl .maxbtn { font-size: .72rem; padding: 2px 6px; }
+  .item.maxed .lvl .maxbtn { display: none; }
+  .lvl .at-max { display: none; color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .item.maxed .lvl .at-max { display: inline; }
+  .item:not(.owned) .lvl > * { visibility: hidden; }
+
+  .empty { color: var(--muted); padding: 12px 0; }
+
+  /* Import from the game's save */
+  .import { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 12px 16px; margin: 0 0 22px; }
+  .import.drag { border-color: var(--accent); border-style: dashed; }
+  .import-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .filebtn { display: inline-block; cursor: pointer; font-weight: 600; color: #fff; background: var(--accent);
+             border-radius: 6px; padding: 7px 14px; }
+  .filebtn:hover { filter: brightness(1.1); }
+  .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #import-msg { font-size: .9rem; color: var(--muted); }
+  #import-msg.ok { color: var(--owned); }
+  #import-msg.err { color: #c0392b; }
+  .import details { margin-top: 8px; font-size: .92rem; }
+  .import summary { cursor: pointer; color: var(--accent); }
+  .import h3 { font-size: .98rem; margin: 14px 0 4px; }
+  .import ol { margin: 4px 0; padding-left: 22px; }
+  .import li { margin: 3px 0; }
+  .import code { font: .86em ui-monospace, monospace; background: color-mix(in srgb, var(--fg) 8%, transparent);
+                 padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+  .import pre { margin: 6px 0; padding: 8px 10px; overflow-x: auto; border-radius: 6px;
+                background: color-mix(in srgb, var(--fg) 8%, transparent); font: .84rem/1.4 ui-monospace, monospace; }
+  .import .note { color: var(--muted); }
+  .cmd { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .cmd pre { flex: 1; min-width: 0; margin: 0; }
+  .cmd button { flex: none; font-size: .8rem; padding: 4px 10px; }
+  details.backup { margin-top: 40px; color: var(--muted); }
+  details.backup summary { cursor: pointer; }
+  details.backup textarea { width: 100%; min-height: 80px; font: 12px/1.4 ui-monospace, monospace; margin: 8px 0; }
+  details.backup .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .danger { color: #c0392b; }
+  .credits { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .credits p { margin: 0 0 6px; }
+  noscript p { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../../AdCap/">AdCap</a></li>
+      <li><a href="../">Legacy version</a></li>
+      <li aria-current="page">Collection</li>
+    </ol>
+  </nav>
+
+  <header>
+    <h1>Collection tracker (legacy version)</h1>
+    <p class="lead">For the legacy Steam version (client 7.4.4); on the current game, use the <a href="../../AdCap/collection/">main collection tracker</a>. Click a piece to mark it as collected, then set its level, or import everything from your PC save file below. Levels past an item's max level are allowed, but count the same as max. Progress is saved in a cookie on this device, so it's still here when you come back.</p>
+  </header>
+
+  <noscript><p>This page needs JavaScript.</p></noscript>
+
+  <section class="summary" aria-label="Collection progress">
+    <div class="stat owned">
+      <div class="label">Collected</div>
+      <div class="pct" id="pct-owned">–</div>
+      <div class="count" id="cnt-owned"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-owned"></span></div>
+    </div>
+    <div class="stat maxed">
+      <div class="label">Collected at max level</div>
+      <div class="pct" id="pct-maxed">–</div>
+      <div class="count" id="cnt-maxed"></div>
+      <div class="bar" aria-hidden="true"><span id="bar-maxed"></span></div>
+    </div>
+  </section>
+  <ul class="breakdown" id="breakdown" aria-label="Progress by slot"></ul>
+
+  <section class="import" id="import" aria-labelledby="import-title">
+    <div class="import-row">
+      <label class="filebtn" id="import-title">Import from your save file…
+        <input type="file" id="import-file">
+      </label>
+      <span id="import-msg" role="status" aria-live="polite">Fills in what you own and each item's level from the legacy Steam game. You can also drop the file here.</span>
+    </div>
+    <details>
+      <summary>Where do I find my save file?</summary>
+      <p>The legacy game keeps its save in Unity's "PlayerPrefs": a small file called <code>prefs</code> on Linux and Steam Deck, and the registry on Windows. You pick that file (or a registry export) above. <strong>The file is read right here in your browser and never uploaded anywhere.</strong></p>
+      <p class="note">Close AdVenture Capitalist first: the game writes the latest progress when it exits.</p>
+
+      <h3>Linux and Steam Deck</h3>
+      <p>The legacy version runs natively on Linux, so its save is a file called <code>prefs</code> in <code>~/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code> (Flatpak Steam: <code>~/.var/app/com.valvesoftware.Steam/.config/unity3d/Hyper Hippo Productions Ltd_/AdCap!/</code>). On Steam Deck, switch to <strong>Desktop Mode</strong> first.</p>
+      <p><strong>Easiest: let a terminal find it.</strong> Open a terminal (Konsole on Steam Deck), paste this and press <kbd>Enter</kbd>. It copies the save to your Downloads folder:</p>
+      <pre>cp "$(find ~ -path '*/unity3d/Hyper Hippo Productions Ltd_/AdCap!/prefs' -printf '%T@ %p\n' 2&gt;/dev/null | sort -n | tail -1 | cut -d' ' -f2-)" ~/Downloads/adcap-legacy-prefs.xml</pre>
+      <p>Then click <strong>Import from your save file</strong> and choose <code>adcap-legacy-prefs.xml</code> in <strong>Downloads</strong>. Or pick the <code>prefs</code> file directly: in the file picker press <kbd>Ctrl</kbd>+<kbd>L</kbd>, paste the folder path above and choose <code>prefs</code>. Folders starting with a dot are hidden; <kbd>Ctrl</kbd>+<kbd>H</kbd> shows them in most file pickers.</p>
+      <p class="note">Forced the game to run through Proton? Then the save is in the registry file <code>steamapps/compatdata/346900/pfx/user.reg</code> instead; import that.</p>
+
+      <h3>Windows (Steam)</h3>
+      <ol>
+        <li>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>cmd</code> and press <kbd>Enter</kbd>.</li>
+        <li>Paste this line and press <kbd>Enter</kbd>:
+          <pre>reg export "HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!" "%USERPROFILE%\Downloads\adcap-save.reg" /y</pre>
+          It should answer <em>The operation completed successfully.</em></li>
+        <li>Click <strong>Import from your save file</strong> and choose <code>adcap-save.reg</code> in your <strong>Downloads</strong> folder.</li>
+      </ol>
+      <p class="note">The current and the legacy game share this registry key; if you've played both, the export holds both saves and this page reads only the legacy one.</p>
+
+      <h3>Mac</h3>
+      <p class="note">Not supported yet: the Mac save format hasn't been checked. Tick items off by hand instead.</p>
+
+      <p class="note">Importing replaces what is ticked on this page with what your save says. Copy a backup code (bottom of the page) first if you want to keep your current marks.</p>
+    </details>
+  </section>
+
+  <div class="controls" role="search">
+    <label>Search
+      <input type="search" id="q" placeholder="Item or set name…" autocomplete="off">
+    </label>
+    <label>Show
+      <select id="f-show">
+        <option value="">Everything</option>
+        <option value="missing">Not collected</option>
+        <option value="owned">Collected</option>
+        <option value="levelling">Collected, not maxed</option>
+        <option value="maxed">Maxed</option>
+      </select>
+    </label>
+    <label>Rarity <select id="f-rarity"><option value="">All</option></select></label>
+    <label>Sort sets
+      <select id="f-sort">
+        <option value="name">By name</option>
+        <option value="rarity">By rarity</option>
+        <option value="progress">By progress</option>
+      </select>
+    </label>
+  </div>
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+
+  <main>
+    <section aria-labelledby="h-sets">
+      <h2 id="h-sets">Suits <span class="n" id="n-sets"></span></h2>
+      <div class="sets" id="sets"></div>
+    </section>
+    <section aria-labelledby="h-extras" id="extras-section" hidden>
+      <h2 id="h-extras">Extra pieces <span class="n" id="n-extras"></span></h2>
+      <p class="hint" style="margin:-6px 0 12px">Pieces that aren't part of any suit.</p>
+      <div class="badges" id="extras"></div>
+    </section>
+    <section aria-labelledby="h-badges">
+      <h2 id="h-badges">Badges <span class="n" id="n-badges"></span></h2>
+      <div class="badges" id="badges"></div>
+    </section>
+  </main>
+
+  <details class="backup">
+    <summary>Backup, restore &amp; reset</summary>
+    <p>Cookies can be cleared by your browser. Copy this code somewhere safe to restore your progress later or move it to another device.</p>
+    <textarea id="backup" spellcheck="false" aria-label="Backup code"></textarea>
+    <div class="row">
+      <button type="button" id="b-copy">Copy code</button>
+      <button type="button" id="b-load">Restore from code</button>
+      <span class="spacer" style="flex:1"></span>
+      <button type="button" id="b-reset" class="danger">Reset all progress</button>
+    </div>
+  </details>
+  <footer class="credits">
+    <p>AdVenture Capitalist and all of its artwork, including the item, suit and badge icons shown on this page, are the property of <a href="https://hyperhippo.com/" rel="noopener">Hyper Hippo Entertainment</a>. The icons are taken from the game files and used here for reference only.</p>
+    <p>This is an unofficial fan-made tool, not affiliated with or endorsed by Hyper Hippo Entertainment.</p>
+    <p>The legacy game downloads its badge pictures, which are no longer available, so the badges here show the same-named badge art from the current game.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TYPES = ["head", "shirt", "pants"];                 // order of pieces inside a set
+const TYPE_LABEL = {head: "Heads", shirt: "Shirts", pants: "Pants", badge: "Badges"};
+const RARITY_ORDER = ["common", "uncommon", "rare", "super.rare", "ultra.rare", "legendary"];
+const rarityKey = r => r.replace(/^rarity\./, "");
+const rarityRank = r => { const i = RARITY_ORDER.indexOf(rarityKey(r)); return i < 0 ? 99 : i; };
+const rarityLabel = r => rarityKey(r).split(".").map(s => s[0].toUpperCase() + s.slice(1)).join(" ");
+const rarityVar = r => `var(--r-${rarityKey(r).replace(".", "-")}, var(--line))`;
+const byName = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
+
+// ---- Saved progress -------------------------------------------------------
+// Stored as cookies "adcap_legacy_collection_0", "_1", … (split so no cookie passes
+// ~3.6 KB). The value is "1" (format version) followed by one 7-char entry per
+// collected item: a 5-char base-36 hash of the item id + its level as 2 base-36
+// chars. Items not in the list are not collected. Entries whose hash is no
+// longer in the data (e.g. a removed item) are kept as-is, not dropped.
+const COOKIE = "adcap_legacy_collection_", CHUNK = 3600, MAX_AGE = 400 * 24 * 3600;
+const LEVEL_LIMIT = 999;                            // 2 base-36 chars hold up to 1295
+function hashKey(id) {                              // FNV-1a 32-bit, mod 36^5
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(id)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h % 60466176).toString(36).padStart(5, "0");
+}
+let items = [], byKey = new Map(), levels = new Map(), unknown = [];
+
+function encode() {
+  let s = "1";
+  for (const [id, lvl] of levels) s += hashKey(id) + lvl.toString(36).padStart(2, "0");
+  return s + unknown.join("");
+}
+function decode(s) {
+  levels = new Map(); unknown = [];
+  s = (s || "").trim();
+  if (!s) return true;
+  if (s[0] !== "1" || (s.length - 1) % 7 || /[^0-9a-z]/.test(s)) return false;
+  for (let i = 1; i < s.length; i += 7) {
+    const key = s.slice(i, i + 5), lvl = parseInt(s.slice(i + 5, i + 7), 36);
+    const it = byKey.get(key);
+    if (it) levels.set(it.id, Math.min(Math.max(lvl || 1, 1), LEVEL_LIMIT));
+    else unknown.push(s.slice(i, i + 7));
+  }
+  return true;
+}
+function readCookies() {
+  const jar = {};
+  for (const part of document.cookie.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) jar[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return jar;
+}
+function save() {
+  const s = encode(), jar = readCookies(), secure = location.protocol === "https:" ? "; Secure" : "";
+  const attrs = `; Path=/AdCap-legacy/; Max-Age=${MAX_AGE}; SameSite=Lax${secure}`;
+  let n = 0;
+  for (let i = 0; i < s.length; i += CHUNK) document.cookie = `${COOKIE}${n++}=${s.slice(i, i + CHUNK)}${attrs}`;
+  for (const name in jar)                           // drop chunks left over from a longer save
+    if (name.startsWith(COOKIE) && +name.slice(COOKIE.length) >= n)
+      document.cookie = `${name}=; Path=/AdCap-legacy/; Max-Age=0${secure}`;
+  $("backup").value = s;
+}
+function load() {
+  const jar = readCookies();
+  let s = "";
+  for (let n = 0; (COOKIE + n) in jar; n++) s += jar[COOKIE + n];
+  if (!decode(s)) { console.warn("Ignoring unreadable collection cookie"); decode(""); }
+}
+
+// ---- Data -----------------------------------------------------------------
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.length > 1 || r[0] !== "");
+}
+
+let sets = [], badges = [], extras = [];
+async function loadData() {
+  const [csvRes, setsRes] = await Promise.all([fetch("../equipment/equipment.csv"), fetch("sets.json")]);
+  if (!csvRes.ok) throw new Error(`equipment.csv: HTTP ${csvRes.status}`);
+  const setInfo = setsRes.ok ? await setsRes.json() : {};
+  const [head, ...rows] = parseCSV(await csvRes.text());
+  const col = name => head.indexOf(name);
+  const C = {id: col("id"), type: col("type"), rarity: col("rarity_id"), group: col("group_id"),
+             max: col("max_level"), name: col("name_en"), setRarity: col("set_rarity_id")};
+  const groups = new Map();
+  for (const r of rows) {
+    const type = r[C.type];
+    if (type !== "badge" && !TYPES.includes(type)) continue;          // trophies aren't collectibles
+    const it = {id: r[C.id], type, rarity: r[C.rarity], name: r[C.name],
+                max: Math.max(1, parseInt(r[C.max], 10) || 1), group: r[C.group]};
+    const key = hashKey(it.id);
+    if (byKey.has(key)) console.error(`Hash collision: ${it.id} / ${byKey.get(key).id}`);
+    byKey.set(key, it);
+    items.push(it);
+    if (type === "badge") { badges.push(it); continue; }
+    if (!it.group) { extras.push(it); continue; }      // a piece that belongs to no suit (Party Hat)
+    if (!groups.has(it.group))
+      groups.set(it.group, {id: it.group, rarity: r[C.setRarity] || it.rarity,
+                            name: setInfo[it.group]?.name || it.group.split(".").pop(), pieces: []});
+    groups.get(it.group).pieces.push(it);
+  }
+  sets = [...groups.values()];
+  // The game files a few unrelated pieces under a suit (the party hats and Grad
+  // Cap sit in the default "Underdressed" set). Where a suit has more than one
+  // piece for a slot, keep the one named like the suit and list the rest as extras.
+  for (const s of sets) {
+    const stem = s.name.split(/\s+/)[0].toLowerCase();
+    for (const t of TYPES) {
+      const slot = s.pieces.filter(p => p.type === t);
+      const named = slot.filter(p => p.name.toLowerCase().startsWith(stem));
+      if (slot.length > 1 && named.length) extras.push(...slot.filter(p => !named.includes(p) && !extras.includes(p)));
+    }
+    s.pieces = s.pieces.filter(p => !extras.includes(p))
+      .sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type) || byName(a.name, b.name));
+  }
+  badges.sort((a, b) => byName(a.name, b.name));
+  extras.sort((a, b) => byName(a.name, b.name));
+}
+
+// ---- Rendering ------------------------------------------------------------
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const isOwned = it => levels.has(it.id);
+const isMaxed = it => (levels.get(it.id) || 0) >= it.max;
+const iconSrc = id => `icons/${id}.webp`;
+
+function buildItem(it) {
+  const img = el("img", {src: iconSrc(it.id), alt: "", loading: "lazy", width: 64, height: 64});
+  const tile = el("button", {type: "button", className: "tile"},
+    el("span", {className: "check", ariaHidden: "true"}), img,
+    el("span", {className: "name", textContent: it.name}),
+    el("span", {className: "rar", textContent: rarityLabel(it.rarity)}));
+  tile.addEventListener("click", () => setLevel(it, isOwned(it) ? 0 : 1));
+
+  // Levels may go past the item's max level (LEVEL_LIMIT is what the cookie can hold);
+  // anything at or above max counts as maxed, the extra levels add nothing to the %.
+  const clamp = v => Math.min(Math.max(v, 1), LEVEL_LIMIT);
+  const input = el("input", {type: "number", min: 1, max: LEVEL_LIMIT, inputMode: "numeric",
+                             ariaLabel: `Level of ${it.name} (max level ${it.max})`});
+  input.addEventListener("change", () => {
+    const v = parseInt(input.value, 10);
+    setLevel(it, Number.isFinite(v) ? clamp(v) : levels.get(it.id) || 1);
+    input.value = levels.get(it.id) || "";         // show the clamped value, even while focused
+  });
+  const minus = el("button", {type: "button", textContent: "−", ariaLabel: `Lower level of ${it.name}`});
+  const plus = el("button", {type: "button", textContent: "+", ariaLabel: `Raise level of ${it.name}`});
+  const maxb = el("button", {type: "button", className: "maxbtn", textContent: "Max",
+                             ariaLabel: `Set ${it.name} to max level`});
+  minus.addEventListener("click", () => setLevel(it, clamp((levels.get(it.id) || 1) - 1)));
+  plus.addEventListener("click", () => setLevel(it, clamp((levels.get(it.id) || 0) + 1)));
+  maxb.addEventListener("click", () => setLevel(it, it.max));
+  it.atMax = el("span", {className: "at-max"});
+  const lvl = el("div", {className: "lvl"},
+    el("div", {}, minus, input, plus),
+    el("div", {}, el("span", {textContent: `of ${it.max}`}), maxb, it.atMax));
+  it.input = input;
+  it.el = el("div", {className: "item"}, tile, lvl);
+  it.el.style.setProperty("--rc", rarityVar(it.rarity));
+  it.tile = tile;
+  return it.el;
+}
+
+function buildSet(s) {
+  const allBtn = el("button", {type: "button"});
+  allBtn.addEventListener("click", () => {
+    const all = s.pieces.every(isOwned);
+    for (const p of s.pieces) if (all || !isOwned(p)) setLevel(p, all ? 0 : 1, false);
+    refresh(); save();
+  });
+  s.meta = el("div", {className: "meta"});
+  s.allBtn = allBtn;
+  s.el = el("article", {className: "set"},
+    el("div", {className: "set-head"},
+      el("img", {src: iconSrc(s.id), alt: "", loading: "lazy", width: 44, height: 44}),
+      el("div", {className: "set-title"}, el("h3", {textContent: s.name}), s.meta),
+      allBtn),
+    el("div", {className: "pieces"}, ...s.pieces.map(buildItem)));
+  s.el.style.setProperty("--rc", rarityVar(s.rarity));
+  s.el.setAttribute("aria-label", s.name);
+}
+
+function paintItem(it) {
+  const owned = isOwned(it), maxed = isMaxed(it), lvl = levels.get(it.id);
+  it.el.classList.toggle("owned", owned);
+  it.el.classList.toggle("maxed", maxed);
+  it.tile.setAttribute("aria-pressed", owned);
+  it.tile.title = `${it.name}: ${owned ? `collected, level ${lvl} of ${it.max}` : "not collected"}. Click to ${owned ? "unmark" : "mark as collected"}.`;
+  if (document.activeElement !== it.input) it.input.value = owned ? lvl : "";
+  it.input.disabled = !owned;
+  it.atMax.textContent = lvl > it.max ? `· max +${lvl - it.max}` : "· max";
+}
+function paintSet(s) {
+  const own = s.pieces.filter(isOwned).length, max = s.pieces.filter(isMaxed).length, n = s.pieces.length;
+  s.meta.textContent = `${rarityLabel(s.rarity)} · ${own}/${n} collected · ${max}/${n} maxed`;
+  s.el.classList.toggle("complete", own === n && max < n);
+  s.el.classList.toggle("all-maxed", max === n);
+  s.allBtn.textContent = own === n ? "Clear set" : "Collect all";
+  s.allBtn.setAttribute("aria-label", `${own === n ? "Clear" : "Collect"} every piece of ${s.name}`);
+}
+function paintTotals() {
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace(/\.0$/, "") + "%" : "–";
+  const own = items.filter(isOwned).length, max = items.filter(isMaxed).length, n = items.length;
+  $("pct-owned").textContent = pct(own, n); $("cnt-owned").textContent = `${own} of ${n} items`;
+  $("pct-maxed").textContent = pct(max, n); $("cnt-maxed").textContent = `${max} of ${n} items`;
+  $("bar-owned").style.width = pct(own, n); $("bar-maxed").style.width = pct(max, n);
+  $("breakdown").replaceChildren(...["head", "shirt", "pants", "badge"].map(t => {
+    const of = items.filter(i => i.type === t);
+    return el("li", {}, `${TYPE_LABEL[t]}: `, el("b", {textContent: `${of.filter(isOwned).length}/${of.length}`}),
+              ` collected · ${of.filter(isMaxed).length} maxed`);
+  }), el("li", {}, "Full suits: ", el("b", {textContent: `${sets.filter(s => s.pieces.every(isOwned)).length}/${sets.length}`})));
+}
+
+function setLevel(it, lvl, commit = true) {
+  if (lvl > 0) levels.set(it.id, lvl); else levels.delete(it.id);
+  if (commit) { paintItem(it); const s = sets.find(x => x.id === it.group); if (s) paintSet(s); paintTotals(); save(); }
+}
+function refresh() {
+  items.forEach(paintItem); sets.forEach(paintSet); paintTotals(); applyFilters();
+}
+
+// ---- Filtering & sorting --------------------------------------------------
+function matchesState(it, show) {
+  switch (show) {
+    case "missing": return !isOwned(it);
+    case "owned": return isOwned(it);
+    case "levelling": return isOwned(it) && !isMaxed(it);
+    case "maxed": return isMaxed(it);
+    default: return true;
+  }
+}
+function applyFilters() {
+  const q = $("q").value.trim().toLowerCase(), show = $("f-show").value, rar = $("f-rarity").value;
+  const ok = it => matchesState(it, show) && (!rar || it.rarity === rar);
+  let shownItems = 0, shownSets = 0;
+  for (const s of sets) {
+    const setHit = !q || s.name.toLowerCase().includes(q);
+    let any = false;
+    for (const p of s.pieces) {
+      const vis = ok(p) && (setHit || p.name.toLowerCase().includes(q));
+      p.el.hidden = !vis; if (vis) { any = true; shownItems++; }
+    }
+    s.el.hidden = !any; if (any) shownSets++;
+  }
+  const flat = (list, name) => {                     // a plain grid of items (badges, extras)
+    let shown = 0;
+    for (const it of list) {
+      const vis = ok(it) && (!q || it.name.toLowerCase().includes(q));
+      it.el.hidden = !vis; if (vis) shown++;
+    }
+    $(`n-${name}`).textContent = `(${shown} of ${list.length})`;
+    $(`${name}-empty`).hidden = shown > 0;
+    return shown;
+  };
+  shownItems += flat(badges, "badges") + flat(extras, "extras");
+  $("n-sets").textContent = `(${shownSets} of ${sets.length})`;
+  $("sets-empty").hidden = shownSets > 0;
+  $("status").textContent = shownItems === items.length ? `${items.length} items`
+    : `Showing ${shownItems} of ${items.length} items`;
+}
+function sortSets() {
+  const how = $("f-sort").value;
+  const progress = s => s.pieces.filter(isOwned).length + s.pieces.filter(isMaxed).length / 10;
+  const cmp = {
+    name: (a, b) => byName(a.name, b.name),
+    rarity: (a, b) => rarityRank(b.rarity) - rarityRank(a.rarity) || byName(a.name, b.name),
+    progress: (a, b) => progress(b) - progress(a) || byName(a.name, b.name),
+  }[how];
+  $("sets").replaceChildren(...[...sets].sort(cmp).map(s => s.el), $("sets-empty"));
+}
+
+// ---- Import from the game's save --------------------------------------------
+// The legacy game keeps its progress in Unity PlayerPrefs under the name
+// "PlayerData_Global" (see PlayerData.Save in the decompiled 7.4.4 client):
+//  - Linux / Steam Deck (native build): the XML file ~/.config/unity3d/
+//    Hyper Hippo Productions Ltd_/AdCap!/prefs, as
+//    <pref name="PlayerData_Global" type="string">BASE64</pref>
+//  - Windows and Proton: the registry key HKCU\Software\Hyper Hippo Productions Ltd.\AdCap!,
+//    exported by regedit / `reg export` (UTF-16) or Proton's user.reg (UTF-8) as
+//    "PlayerData_Global_h<hash>"=hex:2e,48,…,\  (continued on indented lines)
+// Either way the string is "." + base64(LZF(json)) + "|" + salted md5 (Serializer
+// in the client). The JSON is {"playerData": {…}}, where every owned item is a key
+// named after its ItemId (the CSV's id) with its count, which is its level, as a string.
+class SaveError extends Error {}                    // messages meant for the user
+function lzf(src) {                                 // LibLZF decompress (the client's CLZF2)
+  const out = [];
+  for (let i = 0; i < src.length;) {
+    const c = src[i++];
+    if (c < 32) { for (let n = 0; n <= c; n++) out.push(src[i++]); continue; }
+    let len = c >> 5;
+    if (len === 7) len += src[i++];
+    let ref = out.length - ((c & 0x1f) << 8) - src[i++] - 1;
+    if (ref < 0) throw new Error("bad LZF back-reference");
+    for (let n = 0; n < len + 2; n++) out.push(out[ref++]);
+  }
+  return new Uint8Array(out);
+}
+const b64bytes = s => Uint8Array.from(atob(s.replace(/\s+/g, "")), c => c.charCodeAt(0));
+function findSaveString(buf) {
+  const utf16 = buf[0] === 0xFF && buf[1] === 0xFE;
+  const text = new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(buf);
+  const xml = text.match(/<pref\s+name="PlayerData_Global"\s+type="string">([^<]*)<\/pref>/);
+  if (xml) return new TextDecoder().decode(b64bytes(xml[1]));
+  const reg = text.replace(/\\\r?\n[ \t]*/g, "").match(/"PlayerData_Global_h\d+"=hex(?:\(\d+\))?:([0-9a-fA-F,]*)/);
+  if (reg) {
+    const bytes = Uint8Array.from(reg[1].split(",").filter(Boolean), h => parseInt(h, 16));
+    let end = bytes.length;
+    while (end && bytes[end - 1] === 0) end--;                   // trailing NUL(s)
+    return new TextDecoder().decode(bytes.subarray(0, end));
+  }
+  if (/save\.shared\.data_h\d+/.test(text))
+    throw new SaveError("This is a save from the current version of the game, not the legacy one. Use the main collection tracker for it.");
+  throw new SaveError("No legacy AdVenture Capitalist save found in this file. Check that it's the legacy game's prefs file, or an export of the AdCap! registry key.");
+}
+async function readSave(file) {
+  const s = findSaveString(new Uint8Array(await file.arrayBuffer()));
+  const m = s.match(/^\.([A-Za-z0-9+/=]+)\|/);
+  const json = m ? new TextDecoder().decode(lzf(b64bytes(m[1]))) : s;   // very old saves are plain JSON
+  const data = JSON.parse(json).playerData || {};
+  const found = new Map();
+  let seen = 0;
+  for (const it of items) {
+    if (!(it.id in data)) continue;
+    seen++;
+    const qty = parseInt(data[it.id], 10) || 0;
+    if (qty > 0) found.set(it.id, Math.min(qty, LEVEL_LIMIT));
+  }
+  if (!seen) throw new SaveError("The save doesn't list any equipment.");
+  return found;
+}
+async function importSave(file) {
+  const msg = $("import-msg");
+  msg.className = ""; msg.textContent = `Reading ${file.name}…`;
+  try {
+    const found = await readSave(file);
+    const maxed = items.filter(it => (found.get(it.id) || 0) >= it.max).length;
+    const summary = `${found.size} of ${items.length} items collected, ${maxed} at max level`;
+    if (levels.size &&
+        !confirm(`Your save has ${summary}.\n\nReplace the ${levels.size} items currently ticked on this page with it?`)) {
+      msg.textContent = "Import cancelled; nothing changed.";
+      return;
+    }
+    levels = found; unknown = [];
+    refresh(); save();
+    msg.className = "ok"; msg.textContent = `Imported from ${file.name}: ${summary}.`;
+  } catch (err) {
+    msg.className = "err";
+    msg.textContent = err instanceof SaveError ? err.message
+      : "Couldn't read the save in this file; it may be damaged or from an unsupported game version.";
+    if (!(err instanceof SaveError)) console.error(err);
+  }
+}
+
+// ---- Boot -----------------------------------------------------------------
+async function init() {
+  await loadData();
+  load();
+  sets.forEach(buildSet);
+  $("sets").append(...sets.map(s => s.el), el("p", {id: "sets-empty", className: "empty", textContent: "No suits match."}));
+  $("badges").append(...badges.map(buildItem), el("p", {id: "badges-empty", className: "empty", textContent: "No badges match."}));
+  $("extras").append(...extras.map(buildItem), el("p", {id: "extras-empty", className: "empty", textContent: "No extra pieces match."}));
+  $("extras-section").hidden = !extras.length;
+  const rarities = [...new Set(items.map(i => i.rarity))].sort((a, b) => rarityRank(a) - rarityRank(b));
+  $("f-rarity").append(...rarities.map(r => el("option", {value: r, textContent: rarityLabel(r)})));
+  sortSets();
+  refresh();
+  save();                                           // refreshes the cookie's expiry on every visit
+}
+
+for (const pre of document.querySelectorAll(".import pre")) {   // copy buttons for the commands
+  const btn = el("button", {type: "button", textContent: "Copy", ariaLabel: "Copy command"});
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied ✓"; }
+    catch { getSelection().selectAllChildren(pre); btn.textContent = "Press Ctrl+C"; }
+    setTimeout(() => btn.textContent = "Copy", 1800);
+  });
+  const wrap = el("div", {className: "cmd"});
+  pre.replaceWith(wrap); wrap.append(pre, btn);
+}
+$("import-file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (f) importSave(f);
+  e.target.value = "";                              // allow picking the same file again
+});
+{
+  const zone = $("import");
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("drag"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
+  zone.addEventListener("drop", e => {
+    e.preventDefault(); zone.classList.remove("drag");
+    const f = e.dataTransfer.files[0];
+    if (f) importSave(f);
+  });
+}
+$("q").addEventListener("input", applyFilters);
+$("f-show").addEventListener("change", applyFilters);
+$("f-rarity").addEventListener("change", applyFilters);
+$("f-sort").addEventListener("change", sortSets);
+$("b-copy").addEventListener("click", async () => {
+  $("backup").value = encode(); $("backup").select();
+  try { await navigator.clipboard.writeText(encode()); $("b-copy").textContent = "Copied ✓"; }
+  catch { document.execCommand("copy"); }
+  setTimeout(() => $("b-copy").textContent = "Copy code", 1500);
+});
+$("b-load").addEventListener("click", () => {
+  const before = encode();
+  if (!decode($("backup").value)) { decode(before); alert("That doesn't look like a backup code from this page."); return; }
+  refresh(); save();
+});
+$("b-reset").addEventListener("click", () => {
+  if (!confirm("Forget every collected item and level on this device?")) return;
+  levels.clear(); unknown = []; refresh(); save();
+});
+
+init().catch(err => {
+  $("status").textContent = `Could not load the item data (${err.message}). If you opened this file from disk, serve the site over HTTP instead (e.g. python3 -m http.server).`;
+});
+</script>
+</body>
+</html>

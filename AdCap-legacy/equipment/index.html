@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment table · AdVenture Capitalist (legacy version)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa; --fg: #1b1b1f; --muted: #5f6368; --line: #d9dbe0;
+    --head: #eceef3; --row-alt: #f4f5f8; --accent: #2a5bd7; --card: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15161a; --fg: #e8e9ee; --muted: #9aa0ab; --line: #34363e;
+      --head: #23252c; --row-alt: #1b1c21; --accent: #7aa2ff; --card: #1b1c21;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 24px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  .sub { margin: 0 0 16px; color: var(--muted); }
+  .crumbs { margin-bottom: 14px; font-size: .9rem; color: var(--muted); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .crumbs li + li::before { content: "›"; margin-right: 6px; }
+  a { color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 10px; }
+  .controls label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+  .controls label.inline { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 7px; }
+  input[type=search], select, button, .btn {
+    font: inherit; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px;
+  }
+  input[type=search] { min-width: 240px; }
+  button, .btn { cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .spacer { flex: 1; }
+  #status { margin: 4px 0 8px; color: var(--muted); font-size: .9rem; }
+  .wrap { overflow: auto; max-height: 75vh; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.desc { min-width: 320px; }
+  thead th { position: sticky; top: 0; background: var(--head); z-index: 1; padding: 0; white-space: nowrap; }
+  thead th button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px;
+                    width: 100%; padding: 8px 10px; cursor: pointer; font-weight: 600; }
+  thead th.num button { justify-content: flex-end; }
+  thead th button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  thead th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .arrow { color: var(--accent); font-size: .75rem; min-width: 1.4em; }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  .hint { color: var(--muted); font-size: .85rem; margin: 10px 0 24px; }
+  noscript p { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../../AdCap/">AdCap</a></li>
+      <li><a href="../">Legacy version</a></li>
+      <li aria-current="page">Equipment</li>
+    </ol>
+  </nav>
+  <h1>Equipment table (legacy version)</h1>
+  <p class="sub">Every suit piece, badge and trophy in the legacy Steam version (client 7.4.4). A <code>{0}</code> in a description is where the game shows the item's bonus, which grows with its level. Search, filter and sort in your browser, or <a href="equipment.csv" download>download the raw CSV</a> to use in your own tools.</p>
+</header>
+
+<main>
+  <noscript><p>This page needs JavaScript to display the table. The data is available as <a href="equipment.csv">equipment.csv</a>.</p></noscript>
+
+  <div class="controls" role="search">
+    <label>Search
+      <input type="search" id="q" placeholder="Name, effect, set, description…" autocomplete="off">
+    </label>
+    <label>Type <select id="f-type"><option value="">All</option></select></label>
+    <label>Rarity <select id="f-rarity"><option value="">All</option></select></label>
+    <label class="inline"><input type="checkbox" id="all-cols"> Show all <span id="col-count"></span> columns</label>
+    <button type="button" id="reset">Reset</button>
+    <span class="spacer"></span>
+    <a class="btn" href="equipment.csv" download>⬇ Download CSV</a>
+  </div>
+
+  <div id="status" role="status" aria-live="polite">Loading…</div>
+
+  <div class="wrap" tabindex="0" aria-label="Scrollable equipment table">
+    <table id="tbl">
+      <caption class="sr-only" style="position:absolute;left:-9999px">Equipment data. Column headers are buttons that sort the table.</caption>
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <p class="hint">Click a column header to sort; click again to reverse. Hold <kbd>Shift</kbd> and click to add a secondary sort.</p>
+</main>
+
+<script>
+"use strict";
+
+// ---- Column configuration -------------------------------------------------
+// Labels for the columns shown by default, in display order. The remaining
+// (non-hidden) CSV columns are available via "Show all columns" and keep their
+// raw header as their label.
+const DEFAULT_COLS = {
+  type: "Type", rarity_id: "Rarity", name_en: "Name", description_en: "Description",
+  modifier_effect: "Effect", modifier_location: "Applies to", modifier_intensity: "Value", is_percentage: "Is %",
+  growth_rate: "Growth rate", max_level: "Max level",
+  set_name: "Set", set_modifier_type: "Set Bonus Type", set_bonus: "Set Bonus Value", set_bonus_currency: "Bonus Currency",
+};
+// Internal identifiers that aren't useful to readers. They are left out of the
+// table and out of search; equipment.csv itself is unchanged and still has them.
+const HIDDEN_COLS = new Set(["id", "group_id", "icon_name", "image_name"]);
+// Columns that are always sorted/aligned as numbers when all their values parse.
+// Rarity order below is a presentation choice (common → legendary, then limited).
+const RARITY_ORDER = ["common", "uncommon", "rare", "super.rare", "ultra.rare", "legendary"];
+
+// ---- Minimal RFC 4180 CSV parser (quoted fields, escaped quotes, CRLF) ----
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.length > 1 || r[0] !== "");
+}
+
+// ---- State ----------------------------------------------------------------
+let headers = [], data = [];          // data: array of objects keyed by header
+let sorts = [];                       // [{col, dir: 1|-1}], first is primary
+let numericCols = new Set();
+const $ = id => document.getElementById(id);
+
+function prettyRarity(v) {
+  return v.replace(/^rarity\./, "").split(".").map(s => s[0].toUpperCase() + s.slice(1)).join(" ");
+}
+function display(col, v) {
+  if (v === "") return "";
+  if (col === "rarity_id" || col === "set_rarity_id") return prettyRarity(v);
+  if (col === "type") return v[0].toUpperCase() + v.slice(1);
+  // the game's enum names, spaced out: VentureProfitBoost -> Venture Profit Boost
+  if (col === "modifier_effect" || col === "set_modifier_type") return v.replace(/([a-z])([A-Z])/g, "$1 $2");
+  return v;
+}
+
+function sortKey(col, v) {
+  if (col === "rarity_id" || col === "set_rarity_id") {
+    const i = RARITY_ORDER.indexOf(v.replace(/^rarity\./, ""));
+    return i === -1 ? RARITY_ORDER.length : i;
+  }
+  return numericCols.has(col) ? parseFloat(v) : v;
+}
+function compare(a, b) {
+  for (const {col, dir} of sorts) {
+    const av = a[col], bv = b[col];
+    if (av === "" && bv === "") continue;
+    if (av === "") return 1;           // empty values always sort last
+    if (bv === "") return -1;
+    const ka = sortKey(col, av), kb = sortKey(col, bv);
+    const r = (typeof ka === "number" && typeof kb === "number")
+      ? ka - kb
+      : String(ka).localeCompare(String(kb), undefined, {numeric: true, sensitivity: "base"});
+    if (r) return r * dir;
+  }
+  return 0;
+}
+
+// ---- Rendering ------------------------------------------------------------
+function visibleCols() {
+  // Default view uses the order of DEFAULT_COLS (Name first), not CSV order.
+  return $("all-cols").checked ? headers : Object.keys(DEFAULT_COLS).filter(h => headers.includes(h));
+}
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  const type = $("f-type").value, rar = $("f-rarity").value;
+  return data.filter(r =>
+    (!type || r.type === type) && (!rar || r.rarity_id === rar) &&
+    (!q || r._text.includes(q)));
+}
+
+function render() {
+  const cols = visibleCols();
+  const thead = document.querySelector("#tbl thead");
+  const tr = document.createElement("tr");
+  for (const col of cols) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    const s = sorts.findIndex(x => x.col === col);
+    th.setAttribute("aria-sort", s === 0 ? (sorts[0].dir === 1 ? "ascending" : "descending") : "none");
+    if (numericCols.has(col)) th.className = "num";
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.col = col;
+    const label = document.createElement("span");
+    label.textContent = DEFAULT_COLS[col] || col;
+    const arrow = document.createElement("span");
+    arrow.className = "arrow"; arrow.setAttribute("aria-hidden", "true");
+    if (s !== -1) arrow.textContent = (sorts[s].dir === 1 ? "▲" : "▼") + (sorts.length > 1 ? s + 1 : "");
+    b.append(label, arrow);
+    th.append(b); tr.append(th);
+  }
+  thead.replaceChildren(tr);
+
+  const rows = filtered().sort(compare);
+  const frag = document.createDocumentFragment();
+  for (const r of rows) {
+    const row = document.createElement("tr");
+    for (const col of cols) {
+      const td = document.createElement("td");
+      if (numericCols.has(col)) td.className = "num";
+      else if (col === "description_en") td.className = "desc";
+      td.textContent = display(col, r[col]);
+      row.append(td);
+    }
+    frag.append(row);
+  }
+  const tbody = document.querySelector("#tbl tbody");
+  if (rows.length) tbody.replaceChildren(frag);
+  else {
+    const td = document.createElement("td");
+    td.colSpan = cols.length; td.className = "empty"; td.textContent = "No items match your filters.";
+    const er = document.createElement("tr"); er.append(td); tbody.replaceChildren(er);
+  }
+  $("status").textContent = `Showing ${rows.length} of ${data.length} items`;
+}
+
+function fillSelect(id, values, labeler) {
+  const sel = $(id);
+  for (const v of values) {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = labeler(v); sel.append(o);
+  }
+}
+
+// ---- Boot -----------------------------------------------------------------
+async function init() {
+  const res = await fetch("equipment.csv");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const rows = parseCSV(await res.text());
+  const csvHeaders = rows[0];
+  // Name and Description first, then the remaining columns in CSV order.
+  const lead = ["name_en", "description_en"];
+  headers = [...lead.filter(h => csvHeaders.includes(h)),
+             ...csvHeaders.filter(h => !lead.includes(h) && !HIDDEN_COLS.has(h))];
+  data = rows.slice(1).map(cells => {
+    const o = {};
+    csvHeaders.forEach((h, i) => { if (headers.includes(h)) o[h] = cells[i] ?? ""; });
+    o._text = headers.map(h => o[h]).join(" \u0000 ").toLowerCase();  // search ignores hidden columns
+    return o;
+  });
+  // A column is numeric if every non-empty value is a plain number.
+  for (const h of headers) {
+    const vals = data.map(r => r[h]).filter(v => v !== "");
+    if (vals.length && vals.every(v => /^-?\d+(\.\d+)?$/.test(v))) numericCols.add(h);
+  }
+  $("col-count").textContent = headers.length;
+  fillSelect("f-type", [...new Set(data.map(r => r.type))].sort(), v => display("type", v));
+  fillSelect("f-rarity",
+    [...new Set(data.map(r => r.rarity_id))].sort((a, b) => sortKey("rarity_id", a) - sortKey("rarity_id", b)),
+    prettyRarity);
+  sorts = [{col: "name_en", dir: 1}];
+  render();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("#tbl thead button");
+  if (!b) return;
+  const col = b.dataset.col, i = sorts.findIndex(s => s.col === col);
+  if (e.shiftKey && sorts.length) {
+    if (i === -1) sorts.push({col, dir: 1}); else sorts[i].dir *= -1;
+  } else if (i === 0) sorts = [{col, dir: sorts[0].dir * -1}];
+  else sorts = [{col, dir: 1}];
+  render();
+});
+$("q").addEventListener("input", render);
+$("f-type").addEventListener("change", render);
+$("f-rarity").addEventListener("change", render);
+$("all-cols").addEventListener("change", render);
+$("reset").addEventListener("click", () => {
+  $("q").value = ""; $("f-type").value = ""; $("f-rarity").value = "";
+  $("all-cols").checked = false; sorts = [{col: "name_en", dir: 1}]; render();
+});
+
+init().catch(err => {
+  $("status").innerHTML = "";
+  const p = document.createElement("span");
+  p.textContent = `Could not load equipment.csv (${err.message}). If you opened this file directly from disk, serve the folder over HTTP instead (e.g. python3 -m http.server).`;
+  $("status").append(p);
+});
+</script>
+</body>
+</html>
