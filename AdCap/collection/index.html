@@ -111,6 +111,9 @@
   .import pre { margin: 6px 0; padding: 8px 10px; overflow-x: auto; border-radius: 6px;
                 background: color-mix(in srgb, var(--fg) 8%, transparent); font: .84rem/1.4 ui-monospace, monospace; }
   .import .note { color: var(--muted); }
+  .cmd { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .cmd pre { flex: 1; min-width: 0; margin: 0; }
+  .cmd button { flex: none; font-size: .8rem; padding: 4px 10px; }
   details.backup { margin-top: 40px; color: var(--muted); }
   details.backup summary { cursor: pointer; }
   details.backup textarea { width: 100%; min-height: 80px; font: 12px/1.4 ui-monospace, monospace; margin: 8px 0; }
@@ -175,13 +178,17 @@
       <p class="note">Prefer clicking? Open <strong>regedit</strong>, go to <code>HKEY_CURRENT_USER\Software\Hyper Hippo Productions Ltd.\AdCap!</code>, right-click <strong>AdCap!</strong> → <strong>Export</strong>, and save the <code>.reg</code> file. The export only holds this game's settings.</p>
 
       <h3>Linux and Steam Deck (Proton)</h3>
+      <p>The save is in a file called <code>user.reg</code> inside the game's Proton folder, <code>steamapps/compatdata/346900/pfx/</code>. That folder sits in whichever Steam library the game is installed in, so its full path differs between PCs. On Steam Deck, switch to <strong>Desktop Mode</strong> first.</p>
+      <p><strong>Easiest: let a terminal find it.</strong> Open a terminal (Konsole on Steam Deck), paste this and press <kbd>Enter</kbd>. It searches every drive, which can take a minute, and copies the save to your Downloads folder:</p>
+      <pre>cp "$(find / -path '*/compatdata/346900/pfx/user.reg' -printf '%T@ %p\n' 2&gt;/dev/null | sort -n | tail -1 | cut -d' ' -f2-)" ~/Downloads/adcap-save.reg</pre>
+      <p>Then click <strong>Import from your save file</strong> and choose <code>adcap-save.reg</code> in <strong>Downloads</strong>.</p>
+      <p><strong>Or find it through Steam:</strong></p>
       <ol>
-        <li>On Steam Deck, switch to <strong>Desktop Mode</strong> first.</li>
-        <li>Click <strong>Import from your save file</strong> and open:
-          <pre>~/.local/share/Steam/steamapps/compatdata/346900/pfx/user.reg</pre>
-          (<code>~/.steam/steam/steamapps/…</code> is the same folder). The folders starting with a dot are hidden; press <kbd>Ctrl</kbd>+<kbd>H</kbd> in the file picker to show them, or type the path.</li>
-        <li>If the game is installed on another drive or SD card, look in that library instead: <code>&lt;library&gt;/steamapps/compatdata/346900/pfx/user.reg</code>.</li>
+        <li>In your Steam library, right-click <strong>AdVenture Capitalist</strong> → <strong>Manage</strong> → <strong>Browse local files</strong>. A file manager opens in <code>…/steamapps/common/AdVenture Capitalist</code>.</li>
+        <li>Go up two folders to <code>steamapps</code>, then open <code>compatdata</code> → <code>346900</code> → <code>pfx</code>.</li>
+        <li>Copy <code>user.reg</code> to your Downloads folder and import it from there. Or copy the folder's path from the file manager, click <strong>Import from your save file</strong>, press <kbd>Ctrl</kbd>+<kbd>L</kbd> and paste it.</li>
       </ol>
+      <p class="note">Usual locations: <code>~/.steam/steam/steamapps/compatdata/346900/pfx/user.reg</code> (games on the main drive, including Steam Deck internal storage), <code>~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/346900/pfx/user.reg</code> (Flatpak Steam), or <code>/run/media/…/steamapps/compatdata/346900/pfx/user.reg</code> (Steam Deck SD card). Folders starting with a dot are hidden; <kbd>Ctrl</kbd>+<kbd>H</kbd> shows them in most file pickers.</p>
       <p class="note"><code>user.reg</code> holds the whole Windows registry of the game's Proton prefix; the page only reads the AdCap save value out of it.</p>
 
       <h3>Mac, iPhone, iPad and Android</h3>
@@ -614,6 +621,16 @@ async function init() {
   save();                                           // refreshes the cookie's expiry on every visit
 }
 
+for (const pre of document.querySelectorAll(".import pre")) {   // copy buttons for the commands
+  const btn = el("button", {type: "button", textContent: "Copy", ariaLabel: "Copy command"});
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied ✓"; }
+    catch { getSelection().selectAllChildren(pre); btn.textContent = "Press Ctrl+C"; }
+    setTimeout(() => btn.textContent = "Copy", 1800);
+  });
+  const wrap = el("div", {className: "cmd"});
+  pre.replaceWith(wrap); wrap.append(pre, btn);
+}
 $("import-file").addEventListener("change", e => {
   const f = e.target.files[0];
   if (f) importSave(f);
