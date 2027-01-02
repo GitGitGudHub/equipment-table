@@ -411,7 +411,11 @@ function paintTotals() {
   const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace(/\.0$/, "") + "%" : "–";
   const own = items.filter(isOwned).length, max = items.filter(isMaxed).length, n = items.length;
   $("pct-owned").textContent = pct(own, n); $("cnt-owned").textContent = `${own} of ${n} items`;
-  $("pct-maxed").textContent = pct(max, n); $("cnt-maxed").textContent = `${max} of ${n} items`;
+  // Finer-grained progress toward max: every level counts, levels past max don't.
+  const lv = items.reduce((a, i) => a + Math.min(levels.get(i.id) || 0, i.max), 0);
+  const lvAll = items.reduce((a, i) => a + i.max, 0);
+  $("pct-maxed").textContent = pct(max, n);
+  $("cnt-maxed").textContent = `${max} of ${n} items · ${lv} out of ${lvAll} pieces`;
   $("bar-owned").style.width = pct(own, n); $("bar-maxed").style.width = pct(max, n);
   $("breakdown").replaceChildren(...["head", "shirt", "pants", "badge"].map(t => {
     const of = items.filter(i => i.type === t);
